@@ -26,4 +26,5 @@ Run `node --check projects.js` and `node --check site.js` if Node.js is availabl
 
 ## Publish
 
-GitHub Pages hosting is planned; the repository and Pages configuration have not yet been confirmed. Once connected, publish from the branch containing the site using the root folder, and check the published URL after deployment.
+The [GitHub repository](https://github.com/Jkdelo04/portfolio-website) publishes the site with GitHub Pages from the root of `main`. After pushing changes, check the [published site](https://jkdelo04.github.io/portfolio-website/) after deployment.
+
