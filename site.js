@@ -1216,4 +1216,12 @@ function expand(open) {
 }
 menu.onclick = () => expand(menu.getAttribute("aria-expanded") !== "true");
 document.addEventListener("click", e => { if (!menu.contains(e.target)) expand(false); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") expand(false); });
+document.querySelector("header").addEventListener("focusout", e => {
+  if (!e.currentTarget.contains(e.relatedTarget)) expand(false);
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
+    expand(false);
+    menu.focus();
+  }
+});
