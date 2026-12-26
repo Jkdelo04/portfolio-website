@@ -126,7 +126,6 @@ function registerBooks(items, type) {
     cover.dataset.design = i % colors.length;
     cover.style.setProperty("--ink", colors[i % colors.length]);
     cover.innerHTML = '<span class="imprint"><img src="mark.svg" alt="">Julia DeLorenzo <em></em></span><b></b><small></small><span class="pattern"></span>';
-    cover.querySelector("em").textContent = String(i+1).padStart(2,"0");
     cover.querySelector("b").textContent = item.title;
     cover.querySelector("b").style.fontSize = Math.max(5, Math.min(15, 143 / item.title.length)) + "cqw";
     cover.querySelector("small").textContent = item.subtitle || "Selected project";
@@ -1098,6 +1097,7 @@ function openFromPage(key, trigger) {
 
 function openBook(key, trigger) {
   const {item, card, cover} = library.get(key);
+  if (card.isConnected) revealCover(card);
   returnFocus = trigger || (card.isConnected ? card : document.getElementById("projects"));
   reader.classList.toggle("dryer-reader", item.slug === "hand-dryer");
   reader.classList.toggle("nora-reader", item.slug === "noras-games");
@@ -1204,11 +1204,48 @@ window.addEventListener("popstate",route);
 const shelf = document.querySelector("#projects .shelf");
 registerBooks(stories, "story");
 const phoneShelf = matchMedia("(max-width:740px)");
-function revealCover(card) {
-  if (phoneShelf.matches) shelf.scrollLeft = card.offsetLeft - shelf.clientWidth * .06;
+const controls = document.querySelector(".shelf-controls");
+const [previousBook, nextBook] = controls.querySelectorAll("button");
+const position = controls.querySelector("output");
+let currentBook;
+
+function selectBook(card) {
+  currentBook = card;
+  const number = Array.from(shelf.children).indexOf(card) + 1;
+  const label = `Book ${number} of ${shelf.childElementCount}`;
+  if (position.textContent !== label) position.textContent = label;
+  previousBook.setAttribute("aria-disabled", !card.previousElementSibling);
+  nextBook.setAttribute("aria-disabled", !card.nextElementSibling);
 }
+function revealCover(card) {
+  if (!card) return;
+  selectBook(card);
+  if (phoneShelf.matches) shelf.scrollLeft = card.offsetLeft - shelf.firstElementChild.offsetLeft;
+}
+previousBook.onclick = () => revealCover(currentBook.previousElementSibling);
+nextBook.onclick = () => revealCover(currentBook.nextElementSibling);
+shelf.addEventListener("scroll", () => {
+  if (!phoneShelf.matches) return;
+  const center = shelf.scrollLeft + shelf.clientWidth / 2;
+  for (const card of shelf.children) {
+    if (center < card.offsetLeft + card.offsetWidth) {
+      if (card !== currentBook) selectBook(card);
+      break;
+    }
+  }
+});
 shelf.addEventListener("focusin", event => {
-  if (event.target.matches(":focus-visible")) revealCover(event.target);
+  if (event.target.matches(":focus-visible") && !reader.open) revealCover(event.target);
+});
+shelf.addEventListener("keydown", event => {
+  if (!phoneShelf.matches || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+  event.preventDefault();
+  const target = event.key === "ArrowLeft" ? currentBook.previousElementSibling : currentBook.nextElementSibling;
+  if (target) {
+    revealCover(target);
+    target.focus({preventScroll:true});
+  }
 });
 function arrangeShelf() {
   const featured = phoneShelf.matches
@@ -1216,14 +1253,16 @@ function arrangeShelf() {
     : ["hand-dryer", "aerospace", "noras-games"];
   const focused = shelf.contains(document.activeElement) ? document.activeElement : null;
   shelf.prepend(...featured.map(slug => library.get("story/" + slug).card));
-  const selected = focused || (reader.open && shelf.contains(returnFocus) ? returnFocus : null);
-  if (focused) focused.focus({preventScroll:true});
-  if (selected) revealCover(selected);
-  else shelf.scrollLeft = 0;
+  Array.from(shelf.children).forEach((card, index) => {
+    card.querySelector(".imprint em").textContent = String(index + 1).padStart(2, "0");
+  });
+  if (focused) (currentBook || focused).focus({preventScroll:true});
+  if (phoneShelf.matches) revealCover(currentBook || shelf.firstElementChild);
 }
+shelf.append(...registerBooks(projects, "project"));
 arrangeShelf();
 phoneShelf.addEventListener("change", arrangeShelf);
-shelf.append(...registerBooks(projects, "project"));
+window.addEventListener("resize", () => revealCover(currentBook));
 const aerospaceLink = document.querySelector("#aerospace-link");
 aerospaceLink.onclick = event => {
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
