@@ -9,6 +9,7 @@ const stories = [
   },
   {
     title: "Aerospace", slug: "aerospace", subtitle: "Satellite Manufacturing Analytics",
+    summary: "As a software engineering intern at ExoTerra, I wrote PostgreSQL queries and built Grafana dashboards that manufacturing teams use daily to trace delays. Our four-person team connected the ordering and production systems.",
     sections: [
       {
         heading: "What we built at ExoTerra",
@@ -27,7 +28,8 @@ const stories = [
       {
         heading: "The deadline is approaching. What’s holding up delivery?",
         text: "Before the morning meeting, the production manager checks the dashboard to find out which panel has been waiting the longest and where work stopped.",
-        illustration: productionHistory
+        illustration: productionHistory,
+        demoLabel: "Explore the interactive dashboard"
       },
       {
         heading: "What would help the team finish?",
@@ -231,6 +233,8 @@ function productionHistory() {
     : run.pauses.some(([, , end]) => !end) ? "Paused" : "Running";
   const demo = document.createElement("div");
   demo.className = "inspection";
+  demo.setAttribute("role", "region");
+  demo.setAttribute("aria-labelledby", "inspection-label");
   const views = ["Overview", "Runs", "Timeline", "Pause share", "Wait times", "Sign-offs"];
   const icons = [
     "M3 10 12 3l9 7v11h-6v-7H9v7H3Z",
@@ -243,7 +247,7 @@ function productionHistory() {
   const count = label => runs.filter(run => status(run) === label).length;
   demo.innerHTML = `
     <div class="inspection-guide" aria-live="polite" aria-atomic="true">
-      <div class="inspection-label">Worked example – interactive</div>
+      <div class="inspection-label" id="inspection-label">Interactive dashboard · Fictional data</div>
       <div class="view-progress"></div>
       <h4 tabindex="-1"></h4>
       <p></p>
@@ -1105,12 +1109,29 @@ function openBook(key, trigger) {
   const copy = reader.querySelector(".copy");
   copy.querySelector(".dryer")?.dispose();
   copy.replaceChildren();
+  const opening = reader.querySelector(".opening");
+  opening.replaceChildren();
+  opening.hidden = !item.summary;
+  if (item.summary) appendText(opening, "p", item.summary);
   if (item.description) appendText(copy, "p", item.description);
   if (item.url && item.linkAfterIntro) appendProjectLink(copy, item);
   for (const section of item.sections || []) {
     if (section.heading) appendText(copy, "h3", section.heading);
     if (section.text) appendText(copy, "p", section.text);
-    if (section.illustration) copy.append(section.illustration());
+    if (section.illustration) {
+      const illustration = section.illustration();
+      copy.append(illustration);
+      if (item.summary && section.demoLabel) {
+        const shortcut = document.createElement("button");
+        shortcut.textContent = section.demoLabel;
+        illustration.tabIndex = -1;
+        shortcut.onclick = () => {
+          illustration.focus({preventScroll:true});
+          reader.scrollTop += illustration.getBoundingClientRect().top - 72;
+        };
+        opening.append(shortcut);
+      }
+    }
     if (section.image) {
       const photo = new Image();
       photo.src = section.image;
