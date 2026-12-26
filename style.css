@@ -36,6 +36,7 @@ strong{color:#282824;font-weight:560}
   padding-bottom:clamp(85px,10vw,165px);
   overflow:hidden
 }
+.shelf-controls{display:none}
 .shelf{
   display:flex;justify-content:center;flex-wrap:wrap;gap:clamp(85px,8vw,135px) 1%;
   position:relative;width:min(94%,1080px);margin:auto
@@ -153,6 +154,11 @@ article small{order:-1;text-align:left}
   .volume:is(:hover,:focus-visible){transform:translateY(-12px)}
   #projects{padding-bottom:0}
   #projects>p{margin-bottom:0}
+  .shelf-controls{display:flex;align-items:center;justify-content:center;gap:16px;margin:0 auto 28px}
+  .shelf-controls button{width:46px;height:46px;border:1px solid #77776f;border-radius:50%;font-size:23px}
+  .shelf-controls button:focus-visible{outline:3px solid #193aba;outline-offset:3px}
+  .shelf-controls button[aria-disabled="true"]{color:#77776f;border-color:var(--line);cursor:default}
+  .shelf-controls output{font-variant-numeric:tabular-nums}
   .shelf{
     width:100%;overflow-x:auto;flex-wrap:nowrap;justify-content:start;gap:10px;
     scroll-snap-type:x mandatory;scroll-padding-inline:6%;scrollbar-width:none;
