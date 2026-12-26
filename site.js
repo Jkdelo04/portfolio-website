@@ -96,7 +96,13 @@ const stories = [
   {
     slug: "hand-dryer",
     title: "Hand Dryer", subtitle: "Embedded Controls · Arduino & C++",
-    sections: [{illustration: dryerStory}]
+    summary: "I programmed an Arduino Uno in C++ to control the door motor, fan and purple LEDs from a motion sensor. In my prototype, a returning hand paused the LED timer. It resumed ten seconds after motion stopped.",
+    sections: [
+      {illustration: dryerResearch},
+      {illustration: dryerControls},
+      {illustration: dryerTour, demoLabel: "Try the 3D dryer"},
+      {illustration: dryerStory}
+    ]
   }
 ];
 
@@ -707,16 +713,52 @@ function loadDryer() {
   return dryerLibrary;
 }
 
-function dryerStory() {
+function dryerControls() {
   const story = document.createElement("div");
   story.className = "dryer-story";
   story.innerHTML = `
-    <section class="dryer-row intro">
+    <section class="dryer-row">
+      <div>
+        <small>02 / Arduino &amp; C++</small>
+        <h3>How the sensor controls the dryer</h3>
+        <p>I wired a passive infrared sensor to the Uno and used LEDs on a breadboard to show when my code would switch the door motor, blower and cleaning light on or off.</p>
+        <p>People walking past could set off the sensor. I adjusted its sensitivity until it responded to movement within about a foot.</p>
+      </div>
+      <figure><img src="assets/hand-dryer-sensor-test.png" alt="My test circuit sketch connecting the Uno, breadboard, LEDs and motion sensor."></figure>
+    </section>
+    <section class="dryer-row reverse">
+      <div>
+        <small>03 / Prototype test</small>
+        <h3>What happens if someone comes back?</h3>
+        <p>Watch the purple LEDs as a hand approaches. They switch off immediately. I used them to stand in for the proposed UV-C cleaning cycle.</p>
+        <p>After debugging my timer, I verified that motion paused the ten-minute countdown. Ten seconds after motion stopped, the countdown resumed where it left off.</p>
+        <p>I tested the control sequence. Measuring drying time and any reduction in contamination would require a finished unit.</p>
+      </div>
+      <figure><video class="vertical" src="assets/hand-dryer-prototype.mp4" controls playsinline preload="metadata" aria-label="Prototype test showing the LEDs switching off as a hand approaches and back on after it leaves"></video></figure>
+    </section>`;
+  return story;
+}
+
+function dryerTour() {
+  const tour = document.createElement("section");
+  tour.className = "dryer-story dryer-tour";
+  tour.innerHTML = `
+    <small>04 / Interactive model</small>
+    <h3>Try the dryer in 3D</h3>
+    <p>Simulate hands to open the door, then remove them to start the LED countdown. Try returning halfway through.</p>`;
+  tour.append(dryerExplorer());
+  return tour;
+}
+
+function dryerResearch() {
+  const story = document.createElement("div");
+  story.className = "dryer-story";
+  story.innerHTML = `
+    <section class="dryer-row">
       <div>
         <small>Colorado School of Mines · Spring 2024</small>
-        <h3>You just washed your hands. Do you trust the dryer?</h3>
-        <p>Electric dryers cut down on paper towel waste. But the people I surveyed had little confidence in how clean public restroom dryers were.</p>
-        <p>In Cornerstone Design I, we had to redesign an everyday product around feedback from its users and build a prototype for $100 or less. Our team wanted to keep the convenience of a touchless dryer while addressing those concerns about hygiene.</p>
+        <h3>What did people think of public hand dryers?</h3>
+        <p>In Cornerstone Design I, our team had $100 to prototype a redesign of an everyday product. I asked people how clean public restroom dryers seemed. Their answers led us to investigate where the air blowing onto freshly washed hands comes from.</p>
       </div>
       <figure class="dryer-survey">
         <small>My survey of 39 people</small>
@@ -728,9 +770,8 @@ function dryerStory() {
       <div>
         <small>01 / Research</small>
         <h3>Where does the dryer get its air?</h3>
-        <p><strong>From the restroom itself.</strong> A dryer can draw in airborne bacteria and blow them onto freshly washed hands. In <a href="https://pubmed.ncbi.nlm.nih.gov/29439992/" target="_blank" rel="noopener">one study ↗</a>, researchers found very few bacteria inside the nozzles, yet plates held under the airflow for 30 seconds grew an average of 18 to 60 colonies, depending on the location.</p>
-        <p>Researchers also found bacteria and fungi in dryer airflow at <a href="https://pubmed.ncbi.nlm.nih.gov/32720586/" target="_blank" rel="noopener">all eight retail locations they studied ↗</a>.</p>
-        <p><a href="https://www.nature.com/articles/s41598-022-24686-5" target="_blank" rel="noopener">Flushing a toilet ↗</a> can send tiny droplets into the room. Drying can also scatter bacteria left on hands. In a lab test simulating incomplete washing, researchers measured <strong>27 times as many airborne bacteria</strong> near a jet dryer as near paper towels.</p>
+        <p>Dryers draw in room air. Researchers found <a href="https://pubmed.ncbi.nlm.nih.gov/29439992/" target="_blank" rel="noopener">bacteria in dryer airflow ↗</a> and <a href="https://pubmed.ncbi.nlm.nih.gov/32720586/" target="_blank" rel="noopener">bacteria and fungi at eight retail sites ↗</a>. Even <a href="https://www.nature.com/articles/s41598-022-24686-5" target="_blank" rel="noopener">flushing a toilet ↗</a> can send droplets into the air.</p>
+        <p>Drying can also scatter bacteria left on hands. The chart compares three methods in a lab simulation of incomplete washing.</p>
       </div>
       <figure class="dryer-chart">
         <strong>Airborne bacteria near drying hands</strong>
@@ -741,15 +782,20 @@ function dryerStory() {
         <a href="https://pubmed.ncbi.nlm.nih.gov/25237036/" target="_blank" rel="noopener">Best et al., Journal of Hospital Infection, 2014 ↗</a>
         <figcaption>These counts measure dispersal. A <a href="https://pubmed.ncbi.nlm.nih.gov/32794646/" target="_blank" rel="noopener">review of 23 studies ↗</a> found too little evidence to say which method poses a greater infection risk.</figcaption>
       </figure>
-    </section>
-    <section class="dryer-row solution">
+    </section>`;
+  return story;
+}
+
+function dryerStory() {
+  const story = document.createElement("div");
+  story.className = "dryer-story";
+  story.innerHTML = `
+    <section class="dryer-row">
       <div>
-        <small>02 / Our solution</small>
-        <h3>What if a hand dryer closed between uses?</h3>
-        <p>We couldn’t control the air in the whole restroom. We could change what happens inside the dryer between users.</p>
-        <p>Our design opens the door when you reach toward it. When you step away, the fan stops and the door closes to limit how much restroom air enters during the proposed UV-C self-cleaning cycle. The goal was to reduce bacteria on the chamber’s interior surfaces before the next person arrived.</p>
-        <p>I built the prototype and wrote the Arduino code. I used purple LEDs to test the timing. We didn’t test disinfection, and the design still draws in room air during drying.</p>
-        <button class="pill dark">Try the 3D dryer ↓</button>
+        <small>05 / Our solution</small>
+        <h3>Closing the chamber between uses</h3>
+        <p>When a hand approaches, the door opens. When the person leaves, the fan stops and the door closes to limit incoming air during a proposed UV-C cycle.</p>
+        <p>The dryer still draws in room air during use. I tested timing with purple LEDs. We didn’t test disinfection.</p>
       </div>
       <figure>
         <video src="assets/hand-dryer-demo.mp4" controls muted loop playsinline preload="metadata" aria-label="Animated pitch showing the sensor opening the door for a pair of hands"></video>
@@ -758,7 +804,7 @@ function dryerStory() {
     </section>
     <section class="dryer-row reverse">
       <div>
-        <small>03 / Mechanical design</small>
+        <small>06 / Mechanical design</small>
         <h3>Building the functioning prototype</h3>
         <p>I built the housing in cardboard to see where the sensor, sliding door and drying chamber would fit.</p>
         <p>The small hood above the door holds the motion sensor. Our design also included a drain for water and removable panels for maintenance.</p>
@@ -767,44 +813,13 @@ function dryerStory() {
     </section>
     <section class="dryer-row">
       <div>
-        <small>04 / Inside the housing</small>
+        <small>07 / Inside the housing</small>
         <h3>How the door and fan fit together</h3>
         <p>At the top left, a stepper motor winds the white cord to lift the clear door. In the center, the orange 3D-printed holder supports a hair dryer’s fan and motor and directs air down into the chamber.</p>
         <p>The Arduino Uno sits on the right wall, above the white breadboard. It coordinates the parts you see here.</p>
       </div>
       <figure><img src="assets/hand-dryer-internals.webp" alt="Open prototype with the cord drum on the left, orange fan holder in the middle and control boards on the right."></figure>
-    </section>
-    <section class="dryer-row reverse">
-      <div>
-        <small>05 / Arduino &amp; C++</small>
-        <h3>Programming the touchless controls</h3>
-        <p>I wired a passive infrared sensor to the Uno and used LEDs on a breadboard to show when my code would switch the door motor, blower and cleaning light on or off.</p>
-        <p>People walking past could set off the sensor. I adjusted its sensitivity until it responded to movement within about a foot.</p>
-      </div>
-      <figure><img src="assets/hand-dryer-sensor-test.png" alt="My test circuit sketch connecting the Uno, breadboard, LEDs and motion sensor."></figure>
-    </section>
-    <section class="dryer-row">
-      <div>
-        <small>06 / Prototype test</small>
-        <h3>What happens if someone comes back?</h3>
-        <p>Watch the purple LEDs as a hand approaches. They switch off immediately. I used them to stand in for the proposed UV-C cleaning cycle.</p>
-        <p>After debugging my timer, I verified that motion paused the ten-minute countdown. Ten seconds after motion stopped, the countdown resumed where it left off.</p>
-        <p>I tested the control sequence. Measuring drying time and any reduction in contamination would require a finished unit.</p>
-      </div>
-      <figure><video class="vertical" src="assets/hand-dryer-prototype.mp4" controls playsinline preload="metadata" aria-label="Prototype test showing the LEDs switching off as a hand approaches and back on after it leaves"></video></figure>
-    </section>
-    <section class="dryer-tour">
-      <small>07 / Interactive model</small>
-      <h3 tabindex="-1">Try the dryer in 3D</h3>
-      <p>Simulate hands to open the door, then remove them to start the LED countdown. Try returning halfway through.</p>
     </section>`;
-  const tour = story.querySelector(".dryer-tour");
-  const model = dryerExplorer();
-  tour.append(model);
-  story.querySelector("button").onclick = () => {
-    tour.querySelector("h3").focus({preventScroll:true});
-    tour.scrollIntoView({behavior:reduced.matches ? "instant" : "smooth"});
-  };
   const pitch = story.querySelector("video");
   if (!reduced.matches) pitch.autoplay = true;
   return story;
