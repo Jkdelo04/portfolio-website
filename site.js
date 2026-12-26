@@ -1,45 +1,1214 @@
 const stories = [
-  ["Systems", "I got my start supporting Colorado car dealerships. A single ticket could take me from a laptop to a network switch to a user’s access settings. That experience sparked my interest in systems and cybersecurity."],
-  ["Aerospace", "At ExoTerra, our four-person team connected manufacturing orders with satellite production records. I built a way to drill into individual pauses and wrote 32 tests for a Python prototype that collected updates from Epsilon3."],
-  ["Education", "I’m finishing my B.S. in Computer Science at Colorado School of Mines in Golden, Colorado, in May 2027. Before Mines, I earned 18 dual-enrollment credits and an academic honors award at Front Range Community College."],
-  ["Development", "I use Python for automation and TypeScript and Node.js for IT tools. I also work with React, Flask, FastAPI, PostgreSQL and MongoDB, and write C++ and Java."],
-  ["Off the clock", "At Mines, I serve as the social media officer for the women’s club basketball team. I’m also a member of Sigma Kappa."]
-].map(([title, description]) => ({ title, description }));
+  {
+    title: "Systems", subtitle: "Project coming soon",
+    description: "I got my start supporting Colorado car dealerships. A single ticket could take me from a laptop to a network switch to a user’s access settings.",
+    sections: [
+      { heading: "Planning for Windows 11", text: "Our team needed to review more than 3,000 computers across multiple dealerships. The inventory lived in N-able exports, and sorting it into reports for individual dealerships took weeks." },
+      { heading: "From weeks to seconds", text: "I wrote a Python tool that turned those exports into separate Excel reports in seconds. Each dealership could work from its own list when planning upgrades." }
+    ]
+  },
+  {
+    title: "Aerospace", subtitle: "Satellite production",
+    sections: [
+      {
+        heading: "What we built at ExoTerra",
+        text: "During my Colorado School of Mines Field Session, I joined a four-person team for an internship at ExoTerra. Our task was to build dashboards that would help managers understand how their teams spent time and where production was slowing down."
+      },
+      {
+        text: "We started by connecting two legacy systems. The team used one to order parts and the other to track each stage of the build. Until then, someone had to copy order details from one system into the other by hand. We automated that transfer to eliminate copying errors."
+      },
+      {
+        text: "We then built Grafana dashboards to show the team what was happening on the manufacturing floor. I wrote PostgreSQL queries that let managers trace a delay to a specific step and see how long work had been on hold."
+      },
+      {
+        text: "ExoTerra’s manufacturing team now uses our dashboards every day to find where they’re losing time. Addressing those delays has helped the team save hundreds of hours of work and millions of dollars."
+      },
+      { illustration: satelliteBreakdown },
+      {
+        heading: "The deadline is approaching. What’s holding up delivery?",
+        text: "Before the morning meeting, the production manager checks the dashboard to find out which panel has been waiting the longest and where work stopped.",
+        illustration: productionHistory
+      },
+      {
+        heading: "What would help the team finish?",
+        text: "The manager notices that three panels stalled at cell inspection. AJ was the last person to sign off on Panel C before the pause, so the manager asks AJ what the team needs."
+      },
+      {
+        text: "AJ explains that two teams share one inspection station. Together, AJ and the manager work out a schedule so each team knows when it can use the station."
+      },
+      {
+        heading: "What I took away",
+        text: "I learned how much a project depends on data the team can trust. I had to check that the dashboard showed only what the production records could confirm. A timestamp could tell a manager when work stopped. It took a conversation with the team to understand why."
+      },
+      {
+        text: "I also learned how to break a complex build into steps a manager could understand at a glance. Seeing the same inspection hold up several panels gave the manager a place to start. That’s where a dashboard can help a team keep production moving and finish on time without cutting corners on quality."
+      }
+    ]
+  },
+  {
+    title: "Education", subtitle: "Project coming soon",
+    description: "I’m studying computer science at Colorado School of Mines in Golden, Colorado. I expect to finish my B.S. in May 2027.",
+    sections: [
+      { heading: "A head start", text: "I earned 18 dual-enrollment credits and an academic honors award at Front Range Community College before coming to Mines." },
+      { heading: "Field Session", text: "For my Mines Field Session, I worked with three teammates at ExoTerra. We connected two systems that tracked different parts of satellite manufacturing, from the original order to the individual steps on the production floor." }
+    ]
+  },
+  {
+    slug: "noras-games",
+    title: "Nora’s Games", subtitle: "Full-stack development",
+    description: "My partner and I live 2,000 miles apart. Nerts is one of our favorite card games, so I built Nora’s Games to give us a place to play together online.",
+    linkAfterIntro: true,
+    sections: [
+      {
+        heading: "Learning the stack from scratch",
+        text: "I started the project without AI assistance because I wanted to learn full-stack development and system design firsthand. I chose the MERN stack and used a single card move to trace how the browser, server, and database work together.",
+        illustration: noraStack
+      },
+      {
+        heading: "Keeping two players in sync",
+        text: "In Nerts, both players can make moves at the same time. I made the server responsible for validating moves and updating the shared game state. It streams updates to both browsers, sending each player a view of the board that keeps the other player’s face-down cards hidden. I also drew the pixel-art card faces and backs for the blue and green decks.",
+        image: "assets/nerts-board.png",
+        alt: "A sample deal in Nora’s Games, with the green and blue players’ pixel-art decks on either side of the shared foundations."
+      },
+      {
+        heading: "Finding friends",
+        text: "I built a Friends page where players can search by username, send requests, and accept incoming requests. Once connected, players can invite each other to a private Nerts match.",
+        illustration: noraFriends
+      },
+      {
+        heading: "Tracking wins on the leaderboard",
+        text: "The leaderboard ranks players by wins from completed matches. It also shows games played and win rate, so players can compare results across different numbers of matches.",
+        illustration: noraLeaderboard
+      },
+      {
+        heading: "Getting the game online",
+        text: "Render’s free tier let me put the game online and learn what it takes to make a site available outside my own computer.",
+        illustration: noraDeployment
+      },
+      {
+        heading: "Learning to develop with Codex",
+        text: "Once I understood how the pieces fit together, I introduced Codex into my workflow to learn how to develop with AI. I used it to explore implementation options and ask questions about proposed changes. I set the requirements, traced how changes affected the app, and reviewed and tested them before deciding what to keep."
+      },
+      {
+        heading: "What I want to build next",
+        text: "I want to add more games my partner and I enjoy and keep using the site as a place to try what I’m learning. Sign-in was the first feature I built, and I want to revisit it by learning how to add multi-factor authentication or offer passkeys. I’m also interested in how players would recover access if they lost a device."
+      }
+    ],
+    url: "https://noras-games.com",
+    linkLabel: "Visit Nora’s Games ↗"
+  },
+  {
+    slug: "hand-dryer",
+    title: "Hand Dryer", subtitle: "Hardware prototyping",
+    sections: [{illustration: dryerStory}]
+  }
+];
 
-const modal = document.querySelector("dialog");
-modal.querySelector("button").onclick = () => modal.close();
-modal.onclick = event => {
-  const box = modal.getBoundingClientRect();
-  if (event.clientX < box.left || event.clientX > box.right ||
-      event.clientY < box.top || event.clientY > box.bottom) modal.close();
-};
+const reader = document.querySelector("#reader");
+const folio = reader.querySelector(".folio");
+const hinge = reader.querySelector(".hinge");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const library = new Map();
+let returnFocus;
+const colors = ["#115540", "#193aba", "#ed5125", "#211f22", "#f1b732"];
 
-function renderCards(selector, items) {
-  const shelf = document.querySelector(selector);
-  items.forEach(({ title, description, image, url }, i) => {
+function renderCards(shelf, items, type) {
+  const offset = shelf.childElementCount;
+  items.forEach((item, index) => {
+    const i = offset + index;
+    const key = type + "/" + encodeURIComponent(item.slug || item.title.toLowerCase().replace(/\s+/g, "-"));
     const card = document.createElement("button");
-    card.className = "cover";
-    card.style.setProperty("--pos", (i % 5) * 25 + "%");
-    if (image) card.style.backgroundImage = 'url("' + image + '")';
-    if (image) { card.style.backgroundSize = "cover"; card.style.backgroundPosition = "center"; }
-    card.innerHTML = '<small></small><b></b><i aria-hidden="true">+</i>';
-    card.querySelector("small").textContent = String(i+1).padStart(2, "0");
-    card.querySelector("b").textContent = title;
-    card.onclick = () => {
-      modal.querySelector("h2").textContent = title;
-      modal.querySelector("p").textContent = description;
-      const link = modal.querySelector("a");
-      link.hidden = !url;
-      if (url) link.href = url;
-      modal.showModal();
-    };
+    card.className = "volume";
+    card.setAttribute("aria-label", "Open " + item.title);
+    card.setAttribute("aria-haspopup", "dialog");
+    const cover = document.createElement("span");
+    cover.className = "jacket";
+    cover.dataset.design = i % colors.length;
+    cover.style.setProperty("--ink", colors[i % colors.length]);
+    cover.innerHTML = '<span class="imprint"><img src="mark.svg" alt="">Julia DeLorenzo <em></em></span><b></b><small></small><span class="pattern"></span>';
+    cover.querySelector("em").textContent = String(i+1).padStart(2,"0");
+    cover.querySelector("b").textContent = item.title;
+    cover.querySelector("b").style.fontSize = Math.max(5, Math.min(15, 143 / item.title.length)) + "cqw";
+    cover.querySelector("small").textContent = item.subtitle || "Selected project";
+    const art = cover.querySelector(".pattern");
+    if (item.image) {
+      const photo = new Image();
+      photo.alt = "";
+      photo.src = item.image;
+      art.append(photo);
+    } else {
+      for (let n=0; n<16; n++) {
+        const line = document.createElement("i");
+        line.style.setProperty("--n", n);
+        art.append(line);
+      }
+    }
+    card.append(cover);
+    library.set(key, {item, card, cover});
+    card.onclick = () => openFromPage(key, card);
     shelf.append(card);
   });
 }
-renderCards("#about .shelf", stories);
-document.querySelector("#empty").hidden = projects.length > 0;
-renderCards("#projects .shelf", projects);
 
+function appendText(parent, tag, value) {
+  const el = document.createElement(tag);
+  el.textContent = value;
+  parent.append(el);
+  return el;
+}
+
+function satelliteBreakdown() {
+  const scene = document.createElement("div");
+  scene.className = "satellite-scene";
+  scene.innerHTML = `
+    <figure>
+      <canvas width="840" height="600" role="img" aria-label="Illustrative satellite with two solar wings. The cells separate from their frames as the housing opens to reveal stacked boards and connectors."></canvas>
+      <figcaption>
+        <div>
+          <small>01 &nbsp; / &nbsp; A fictional build</small>
+          <h3>One satellite. Six months.</h3>
+          <p>A production manager has six months to deliver a satellite. Each of its two solar wings needs two panels, so the manager orders enough frames, solar cells and connectors for four panels.</p>
+          <div class="wing-order"><span aria-hidden="true"><i></i><i></i><i></i><i></i></span>4 panels · 2 wings</div>
+        </div>
+        <div>
+          <small>02 &nbsp; / &nbsp; The project</small>
+          <h3>When is a panel ready?</h3>
+          <p>The production system imports data from the order tracking system. It uses that data to create an inspection <strong>procedure</strong> and a separate <strong>run</strong> for each panel. Every panel must pass the same three checks.</p>
+          <ol><li>Check the frame</li><li>Inspect the cells</li><li>Test the connections</li></ol>
+        </div>
+        <div>
+          <small>03 &nbsp; / &nbsp; The runs</small>
+          <h3>Same checks, different progress</h3>
+          <p>Each run records a technician’s progress through the checks for one panel. The manager can see who signed off and when work paused. Panels A and B have both passed two checks. Only B is still moving.</p>
+          <div class="wing-pair">
+            <span>Panel A <b>2 of 3 checks</b> <em>Ⅱ Paused</em></span>
+            <span>Panel B <b>2 of 3 checks</b> <em>▶ Running</em></span>
+          </div>
+        </div>
+      </figcaption>
+    </figure>`;
+  const figure = scene.querySelector("figure");
+  const captions = scene.querySelectorAll("figcaption > div");
+  const ctx = scene.querySelector("canvas").getContext("2d");
+  const frames = new Image();
+  const clamp = value => Math.max(0, Math.min(1, value));
+  let last = -1;
+  scene.scrub = () => {
+    const bounds = scene.getBoundingClientRect();
+    const distance = bounds.height - figure.getBoundingClientRect().height;
+    const pinnedTop = parseFloat(getComputedStyle(figure).top);
+    const pinned = Number.isFinite(pinnedTop) && distance > 0;
+    const offset = pinned ? pinnedTop - bounds.top : 0;
+    const progress = pinned ? clamp(offset / distance) : 1;
+    // Slide into the left column on approach, before the first parts separate.
+    const arrival = clamp(1 + offset / (reader.clientHeight * .44));
+    figure.style.setProperty("--arrival", arrival * arrival * (3 - 2 * arrival));
+    // Let the final explanation travel up with the article after a short hold.
+    const stage = progress < .42 ? 0 : progress < .84 ? 1 : 2;
+    captions.forEach((caption, i) => caption.classList.toggle("current", stage === i));
+    const index = Math.round(79 * progress);
+    if (!frames.naturalWidth || index === last) return;
+    last = index;
+    ctx.clearRect(0, 0, 840, 600);
+    ctx.drawImage(frames, index % 8 * 840, Math.floor(index / 8) * 600, 840, 600, 0, 0, 840, 600);
+  };
+  frames.onload = scene.scrub;
+  frames.src = "assets/satellite.webp";
+  return scene;
+}
+
+function productionHistory() {
+  const steps = ["Frame", "Cells", "Connections"];
+  const snapshot = 120;
+  // Events are minutes after 09:00, grouped by inspection step.
+  const runs = [
+    { id:"A", complete:[20,80], signedBy:["Jake","AJ"], pauses:[[1,40,60],[2,100]] },
+    { id:"B", complete:[55,80], signedBy:["Jake","Luka"], pauses:[[2,85,110]] },
+    { id:"C", complete:[30], signedBy:["AJ"], pauses:[[1,55]] },
+    { id:"D", complete:[10,60,110], signedBy:["Jake","AJ","Luka"], pauses:[[1,20,40]] }
+  ];
+  const time = minute => Math.floor(9 + minute / 60) + ":" + String(minute % 60).padStart(2,"0");
+  const status = run => run.complete.length === steps.length ? "Finished"
+    : run.pauses.some(([, , end]) => !end) ? "Paused" : "Running";
+  const demo = document.createElement("div");
+  demo.className = "inspection";
+  const views = ["Overview", "Runs", "Timeline", "Pause share", "Wait times", "Sign-offs"];
+  const icons = [
+    "M3 10 12 3l9 7v11h-6v-7H9v7H3Z",
+    "M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1",
+    "M2 12h5l3-8 4 16 3-8h5",
+    "M12 3a9 9 0 1 0 9 9h-9ZM15 3v6h6a9 9 0 0 0-6-6Z",
+    "M12 7v5l4 2M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0",
+    "M5 3h14v18H5ZM8 12l3 3 5-6"
+  ];
+  const count = label => runs.filter(run => status(run) === label).length;
+  demo.innerHTML = `
+    <div class="inspection-guide" aria-live="polite" aria-atomic="true">
+      <div class="inspection-label">Worked example – interactive</div>
+      <div class="view-progress"></div>
+      <h4 tabindex="-1"></h4>
+      <p></p>
+      <div class="guide-action"></div>
+    </div>
+    <div class="dashboard-window">
+      <div class="window-title"><span aria-hidden="true"></span><div class="window-tab"><svg aria-hidden="true" viewBox="0 0 18 18"><circle cx="9" cy="9" r="3"/><ellipse cx="9" cy="9" rx="9" ry="4" transform="rotate(-35 9 9)" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Satellite production <b aria-hidden="true">×</b></div></div>
+      <ol class="window-steps" aria-label="Dashboard progress">
+        ${views.map((label,i) => `<li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="${icons[i]}"/></svg>${label}</li>`).join("")}
+      </ol>
+      <div class="inspection-display">
+        <div class="dashboard-view">
+          <div class="build-title">Satellite overview</div>
+          <div class="build-subtitle">Solar panel inspections · 11:00</div>
+          <dl class="build-stats">
+            <div data-status="Finished"><dt>Ready</dt><dd>${count("Finished")}</dd></div>
+            <div data-status="Running"><dt>Running</dt><dd>${count("Running")}</dd></div>
+            <div data-status="Paused"><dt>Paused</dt><dd>${count("Paused")}</dd></div>
+          </dl>
+          <dl class="build-overview">
+            <div><dt>Body</dt><dd>✓ Ready</dd></div>
+            <div><dt>Instruments</dt><dd>✓ Ready</dd></div>
+            <div><dt>Communications</dt><dd>✓ Ready</dd></div>
+          </dl>
+          <button class="open-wings">Solar wings <span>${count("Finished")} of ${runs.length} panels ready →</span></button>
+        </div>
+        <div class="dashboard-view" hidden>
+          <button class="paused-only" aria-pressed="false">Show paused only</button>
+          <div class="run-grid" aria-hidden="true"><span>Run</span><span>Status</span><span>Steps</span><span>Latest</span></div>
+          <div class="run-list" role="group" aria-label="Open a run timeline"></div>
+          <div class="run-hint">Latest shows the last event recorded by 11:00.</div>
+        </div>
+        <div class="dashboard-view" hidden>
+          <div class="run-title"></div>
+          <div class="history-plot"></div>
+          <div class="event-record" role="status"></div>
+          <div class="run-hint">Ⅱ Pause &nbsp; ▶ Restart &nbsp; ✓ Approval</div>
+        </div>
+        <div class="dashboard-view" hidden>
+          <div class="pause-share">
+            <div class="run-title">Pause time by last sign-off</div>
+            <div class="share-rings" aria-hidden="true"></div>
+            <table>
+              <caption>Fictional emails · Shares rounded to the nearest percent as of 11:00</caption>
+              <thead><tr><th>Last sign-off</th><th></th><th>All runs</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="dashboard-view" hidden>
+          <figure class="cell-waits">
+            <figcaption>Time waiting for cell inspection as of 11:00</figcaption>
+            <dl></dl>
+          </figure>
+        </div>
+        <div class="dashboard-view" hidden>
+          <table class="signoffs">
+            <caption>Cell inspection history</caption>
+            <thead><tr><th>Run</th><th>Paused</th><th>Resumed</th><th>Sign-off</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="view-moves"><button class="previous-view"></button><button class="next-view"></button></div>
+      </div>
+    </div>`;
+  const find = selector => demo.querySelector(selector);
+  const pages = demo.querySelectorAll(".dashboard-view");
+  let selected;
+  const cellStep = steps.indexOf("Cells");
+  let pauseSelected;
+  let page = 0;
+  let pausedOnly = false;
+  let eventGuide;
+  const next = find(".next-view");
+  const prev = find(".previous-view");
+
+  function guidance() {
+    if (page === 0) {
+      return ["What’s left to build?", "This is what a manager sees before the morning meeting. Only one of the four solar panels is ready.", "Click Solar wings to check all four panels."];
+    }
+    if (page === 1) {
+      return pausedOnly
+        ? ["Which pause started first?", "Panel A stopped at 10:40. Panel C stopped at 9:55.", "Click Panel C to see where work stopped."]
+        : ["Which panels are waiting?", "A and B have both passed two checks, but only one is paused.", "Click “Show paused only” to find the panels on hold."];
+    }
+    if (page === 2) {
+      const title = "Panel " + selected.id + " · Timeline";
+      if (pauseSelected) return [title, eventGuide, "Click Compare pauses to see this run alongside the whole procedure.", "Compare pauses →"];
+      return [title, eventGuide, selected.id === "C"
+        ? "Click the pause symbol (Ⅱ) on the Cells row to check the wait time."
+        : "Click a pause (Ⅱ) to explore this run, or click Runs to find Panel C."];
+    }
+    if (page === 3) {
+      return [
+        "How does this run compare?",
+        "Compare pause time for Panel " + selected.id + " (left) with all four panels (right). Each color shows who signed off last before a pause. The sign-off alone can’t explain the delay or assign blame.",
+        "Click Timeline to review the events or Wait times to compare panels.",
+        "Wait times →"
+      ];
+    }
+    if (page === 4) {
+      return [
+        "Did other panels have to wait, too?",
+        "Panels A and D each waited 20 minutes for someone to check their solar cells. Panel C has been waiting 65 minutes and counting.",
+        "Click Sign-offs to see who approved the earlier inspections.",
+        "Sign-offs →"
+      ];
+    }
+    return ["Who can explain the delay?", "AJ was the last person to sign off on Panel C before the pause and approved the cell inspections on A and D.", "Click Morning meeting to see how the manager and AJ resolve the delay.", "Morning meeting →"];
+  }
+
+  function explain() {
+    const [title, text, instruction, action] = guidance();
+    find(".inspection-guide h4").textContent = title;
+    find(".inspection-guide p").textContent = text;
+    find(".guide-action").textContent = instruction;
+    next.hidden = !action;
+    next.textContent = action || "";
+  }
+
+  function show(index) {
+    page = index;
+    if (page === 3) showPauseShare();
+    pages.forEach((el,i) => el.hidden = i !== page);
+    demo.querySelectorAll(".window-steps li").forEach((el,i) => el.setAttribute("aria-current", i === page ? "step" : "false"));
+    find(".view-progress").textContent = (page + 1) + " of " + views.length + " · " + views[page];
+    prev.hidden = page === 0;
+    prev.textContent = page ? "← " + views[page-1] : "";
+    explain();
+    if (!demo.isConnected) return;
+    find(".inspection-guide h4").focus({preventScroll:true});
+    revealDashboard();
+  }
+  function revealDashboard() {
+    const rect = demo.getBoundingClientRect();
+    if (rect.top < 62 || rect.bottom > reader.clientHeight) {
+      reader.scrollTo({top:reader.scrollTop + rect.top - 66,behavior:"instant"});
+    }
+  }
+  // Keep the explanation onscreen even when the user entered midway down a view.
+  demo.addEventListener("click", e => {
+    if (e.isTrusted && e.target.closest(".dashboard-view button")) revealDashboard();
+  });
+  find(".open-wings").onclick = () => show(1);
+  prev.onclick = () => show(page-1);
+  next.onclick = () => {
+    if (page < views.length-1) {
+      show(page+1);
+      return;
+    }
+    const heading = demo.nextElementSibling;
+    heading.tabIndex = -1;
+    heading.focus({preventScroll:true});
+    reader.scrollTo({top:reader.scrollTop + heading.getBoundingClientRect().top - 86,behavior:reduced.matches ? "instant" : "smooth"});
+  };
+  const rows = runs.map(run => {
+    const row = document.createElement("button");
+    row.className = "run-grid";
+    row.dataset.status = status(run);
+    const latest = Math.max(...run.complete, ...run.pauses.flatMap(([, ...times]) => times));
+    row.setAttribute("aria-label", `Open Panel ${run.id} timeline, ${status(run)}, ${run.complete.length} of 3 steps complete, last event at ${time(latest)}`);
+    row.innerHTML = `<strong>Panel ${run.id}</strong><span>${status(run)}</span>
+      <span><i style="--done:${run.complete.length / steps.length * 100}%"></i>${run.complete.length}/3</span>
+      <span>${time(latest)} →</span>`;
+    row.onclick = () => { inspect(run); show(2); };
+    find(".run-list").append(row);
+    return row;
+  });
+  const filter = find(".paused-only");
+  filter.onclick = () => {
+    pausedOnly = !pausedOnly;
+    filter.setAttribute("aria-pressed", pausedOnly);
+    rows.forEach((row,i) => row.hidden = pausedOnly && status(runs[i]) !== "Paused");
+    explain();
+  };
+  const priorCheck = (run, start) => run.complete.findLastIndex(minute => minute < start);
+
+  function showPauseShare() {
+    const chart = find(".pause-share");
+    const rings = chart.querySelector(".share-rings");
+    const body = chart.querySelector("tbody");
+    rings.replaceChildren();
+    body.replaceChildren();
+    chart.querySelector("th:nth-child(2)").textContent = "Panel " + selected.id;
+
+    const groups = new Map();
+    const totals = [0, 0];
+    for (const run of runs) {
+      for (const [,start,end] of run.pauses) {
+        const signer = run.signedBy[priorCheck(run, start)];
+        const minutes = (end ?? snapshot) - start;
+        if (!groups.has(signer)) groups.set(signer, [0, 0]);
+        const values = groups.get(signer);
+        if (run === selected) {
+          values[0] += minutes;
+          totals[0] += minutes;
+        }
+        values[1] += minutes;
+        totals[1] += minutes;
+      }
+    }
+
+    const colors = {AJ:"#6ee1ad", Jake:"#f6c65b"};
+    const segments = [[], []];
+    const offsets = [0, 0];
+    for (const [signer, values] of [...groups].sort((a,b) => b[1][1] - a[1][1])) {
+      const color = colors[signer] ?? "#83aaff";
+      const row = body.insertRow();
+      row.style.setProperty("--key",color);
+      const email = signer ? signer.toLowerCase() + "@demo.test" : "No prior sign-off";
+      appendText(row, "th", email).scope = "row";
+      values.forEach((minutes,k) => {
+        const share = 100 * minutes / totals[k];
+        appendText(row, "td", minutes + " min · " + Math.round(share) + "%");
+        if (!minutes) return;
+        segments[k].push(color + " " + offsets[k] + "% " + (offsets[k] + share) + "%");
+        offsets[k] += share;
+      });
+    }
+    totals.forEach((minutes,k) => {
+      const item = appendText(rings,"div", k ? "Procedure · All runs" : "Run · Panel " + selected.id);
+      const ring = appendText(item,"b", minutes + " min");
+      ring.style.backgroundImage = "conic-gradient(" + segments[k].join(",") + ")";
+    });
+  }
+
+  function inspect(run) {
+    selected = run;
+    pauseSelected = false;
+    eventGuide = "Each row shows one check. A striped band marks time spent waiting.";
+    find(".event-record").hidden = true;
+    find(".run-title").textContent = "Panel " + run.id + " · " + run.complete.length + " of 3 checks complete";
+    const plot = find(".history-plot");
+    plot.innerHTML = '<div class="time-axis"><span>9:00</span><span>10:00</span><span>11:00</span></div>';
+    const lanes = steps.map(label => {
+      const lane = appendText(plot,"div",label);
+      return appendText(lane,"div","");
+    });
+    const events = [];
+    const percent = minute => minute / snapshot * 100 + "%";
+    run.pauses.forEach(([i,start,end]) => {
+      const band = appendText(lanes[i],"i","");
+      band.style.left = percent(start);
+      band.style.width = percent((end || snapshot) - start);
+      const duration = (end || snapshot) - start;
+      const last = priorCheck(run, start);
+      const prior = last < 0 ? "No prior sign-off" : `${run.signedBy[last]} approved ${steps[last]} at ${time(run.complete[last])}`;
+      const pause = end ? "Paused for " + duration + " min" : "Paused for " + duration + " min as of 11:00";
+      const reason = end
+        ? `This ${duration}-minute pause ended at ${time(end)}. The next approval shows who completed the step after work resumed.`
+        : `The ${["frame check","cell inspection","connection test"][i]} has been on hold for ${duration} minutes. No restart is recorded.`;
+      events.push([i,start,"Ⅱ",pause + "\n" + prior,reason]);
+      if (end) events.push([i,end,"▶","Resumed",`Work resumed after ${duration} minutes. The striped band shows that wait. The next check mark records when the team approved the step.`]);
+    });
+    run.complete.forEach((minute,i) => {
+      const next = i === steps.length-1 ? "That was the final check. This panel is ready." : "The next check is " + steps[i+1] + ".";
+      events.push([i,minute,"✓","Signed off by " + run.signedBy[i],`${run.signedBy[i]} approved this step at ${time(minute)}. ${next}`]);
+    });
+    events.sort((a,b) => a[1] - b[1]);
+    let currentEvent;
+    events.forEach(([i,minute,mark,action,guide]) => {
+      const pin = appendText(lanes[i],"button",mark);
+      const record = time(minute) + " · " + steps[i] + " · " + action;
+      pin.style.left = percent(minute);
+      pin.setAttribute("aria-label",record);
+      pin.setAttribute("aria-pressed","false");
+      pin.onclick = () => {
+        currentEvent?.setAttribute("aria-pressed","false");
+        currentEvent = pin;
+        pin.setAttribute("aria-pressed","true");
+        find(".event-record").hidden = false;
+        find(".event-record").textContent = record;
+        eventGuide = guide;
+        pauseSelected = mark === "Ⅱ";
+        explain();
+      };
+    });
+  }
+  const waits = runs.map(run => {
+    const pauses = run.pauses.filter(([i]) => i === cellStep);
+    const minutes = pauses.reduce((sum,[,start,end]) => sum + (end ?? snapshot) - start, 0);
+    return {run, pauses, minutes};
+  });
+  const longest = Math.max(1, ...waits.map(wait => wait.minutes));
+  const chart = find(".cell-waits dl");
+  const body = find(".signoffs tbody");
+  for (const {run, pauses, minutes} of waits) {
+    const waiting = pauses.some(([, ,end]) => end == null);
+    const entry = appendText(chart, "div", "");
+    appendText(entry, "dt", "Panel " + run.id);
+    appendText(entry, "dd", minutes ? minutes + " min" + (waiting ? " · Still waiting" : "") : "No wait");
+    entry.style.setProperty("--wait", 100 * minutes / longest + "%");
+    if (waiting) entry.className = "waiting";
+
+    for (const [i,start,end] of pauses) {
+      const row = body.insertRow();
+      appendText(row, "th", "Panel " + run.id).scope = "row";
+      appendText(row, "td", time(start));
+      appendText(row, "td", end ? time(end) : "Still paused");
+      const signed = end && run.complete[i] >= end;
+      appendText(row, "td", signed ? run.signedBy[i] + " · " + time(run.complete[i]) : "Pending");
+    }
+  }
+  show(0);
+  return demo;
+}
+
+function noraStack() {
+  const diagram = document.createElement("figure");
+  diagram.className = "nora-panel nora-stack";
+  appendText(diagram, "figcaption", "How a card move travels through the MERN stack");
+  const layers = appendText(diagram, "ol", "");
+  const steps = [
+    ["React · Browser", "Sends the selected card and its destination. Renders the updated board."],
+    ["Express + Node.js · Render", "Validates the move, saves the new state, and streams each player’s view back to their browser."],
+    ["MongoDB · Database", "Stores accounts, match state, and completed results."]
+  ];
+  for (const [label, detail] of steps) {
+    const layer = appendText(layers, "li", "");
+    appendText(layer, "strong", label);
+    appendText(layer, "span", detail);
+  }
+  return diagram;
+}
+
+function noraFriends() {
+  return noraSocial(
+    "Friends screen · Demo data",
+    "friends",
+    "The Friends screen shows username search and Julia’s two demo friends, Nora and Emma."
+  );
+}
+
+function noraLeaderboard() {
+  return noraSocial(
+    "Nerts leaderboard · Demo data",
+    "leaderboard",
+    "Nora ranks first with 15 wins in 20 games, followed by Julia, Emma, Jessie, Ande, Ava, and Rylee."
+  );
+}
+
+function noraSocial(title, view, alt) {
+  const demo = document.createElement("figure");
+  demo.className = "nora-panel nora-social";
+  const screenshot = "assets/noras-social-demo.png";
+  appendText(demo, "figcaption", title);
+  const crop = appendText(demo, "div", "");
+  crop.className = "nora-capture nora-capture-" + view;
+  const photo = new Image();
+  photo.src = screenshot;
+  photo.alt = alt;
+  crop.append(photo);
+  const footer = appendText(demo, "small", "");
+  footer.className = "nora-social-footer";
+  const fullSize = appendText(footer, "a", "Full size ↗");
+  fullSize.setAttribute("aria-label", "Open full-size Friends and Leaderboard screenshot");
+  fullSize.href = screenshot;
+  fullSize.target = "_blank";
+  fullSize.rel = "noopener";
+  footer.append(" · Art by ");
+  appendText(footer, "a", "DemChing").href = "https://demching.itch.io/dino-family";
+  footer.append(" & ");
+  appendText(footer, "a", "ScissorMarks").href = "https://arks.itch.io/dino-characters";
+  footer.append(" · ");
+  appendText(footer, "a", "CC BY 4.0").href = "https://creativecommons.org/licenses/by/4.0/";
+  return demo;
+}
+
+function noraDeployment() {
+  const diagram = document.createElement("figure");
+  diagram.className = "nora-panel nora-deployment";
+  appendText(diagram, "figcaption", "From source code to a live game");
+  const route = appendText(diagram, "div", "");
+  route.className = "nora-deploy-route";
+  const rail = appendText(route, "div", "");
+  rail.className = "nora-deploy-rail";
+  rail.setAttribute("aria-hidden", "true");
+  const packet = appendText(rail, "i", "");
+  const steps = appendText(route, "ol", "");
+  for (const [icon, label, text] of [
+    ["</>", "Build React", "Render installs dependencies and builds the production frontend."],
+    ["▤", "Start Node.js", "One Render service starts Express and connects to MongoDB."],
+    ["↗", "Open noras-games.com", "Express serves the React app and API from the same domain. Players can open the site and start a match."]
+  ]) {
+    const step = appendText(steps, "li", "");
+    const badge = appendText(step, "span", icon);
+    badge.className = "nora-deploy-icon";
+    badge.setAttribute("aria-hidden", "true");
+    const copy = appendText(step, "div", "");
+    appendText(copy, "strong", label);
+    appendText(copy, "span", text);
+  }
+  const stations = [...steps.children];
+  diagram.scrub = () => {
+    const bounds = rail.getBoundingClientRect();
+    const progress = Math.min(1, Math.max(0, (reader.clientHeight * .59 - bounds.top) / bounds.height));
+    rail.style.setProperty("--traveled", progress * 100 + "%");
+    packet.style.top = progress * 100 + "%";
+    for (const station of stations) {
+      const {top, height} = station.getBoundingClientRect();
+      station.classList.toggle("reached", top + height / 2 <= reader.clientHeight * .59);
+    }
+  };
+  return diagram;
+}
+
+let dryerLibrary;
+function loadDryer() {
+  if (!dryerLibrary) dryerLibrary = new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "assets/hand-dryer-3d.js";
+    script.onload = () => resolve(window.DryerKit);
+    script.onerror = reject;
+    document.head.append(script);
+  });
+  return dryerLibrary;
+}
+
+function dryerStory() {
+  const story = document.createElement("div");
+  story.className = "dryer-story";
+  story.innerHTML = `
+    <section class="dryer-row intro">
+      <div>
+        <small>Colorado School of Mines · Spring 2024</small>
+        <h3>You just washed your hands. Do you trust the dryer?</h3>
+        <p>Electric dryers cut down on paper towel waste. But the people I surveyed had little confidence in how clean public restroom dryers were.</p>
+        <p>In Cornerstone Design I, we had to redesign an everyday product around feedback from its users and build a prototype for $100 or less. Our team wanted to keep the convenience of a touchless dryer while addressing those concerns about hygiene.</p>
+      </div>
+      <figure class="dryer-survey">
+        <small>My survey of 39 people</small>
+        <strong>1.95 <span>out of 5</span></strong>
+        <figcaption>Average rating when I asked how clean public restroom hand dryers seemed.</figcaption>
+      </figure>
+    </section>
+    <section class="dryer-row reverse">
+      <div>
+        <small>01 / Research</small>
+        <h3>Where does the dryer get its air?</h3>
+        <p><strong>From the restroom itself.</strong> A dryer can draw in airborne bacteria and blow them onto freshly washed hands. In <a href="https://pubmed.ncbi.nlm.nih.gov/29439992/" target="_blank" rel="noopener">one study ↗</a>, researchers found very few bacteria inside the nozzles, yet plates held under the airflow for 30 seconds grew an average of 18 to 60 colonies, depending on the location.</p>
+        <p>Researchers also found bacteria and fungi in dryer airflow at <a href="https://pubmed.ncbi.nlm.nih.gov/32720586/" target="_blank" rel="noopener">all eight retail locations they studied ↗</a>.</p>
+        <p><a href="https://www.nature.com/articles/s41598-022-24686-5" target="_blank" rel="noopener">Flushing a toilet ↗</a> can send tiny droplets into the room. Drying can also scatter bacteria left on hands. In a lab test simulating incomplete washing, researchers measured <strong>27 times as many airborne bacteria</strong> near a jet dryer as near paper towels.</p>
+      </div>
+      <figure class="dryer-chart">
+        <strong>Airborne bacteria near drying hands</strong>
+        <figcaption>Colony-forming units per air sample</figcaption>
+        <div>Jet air dryer <b>70.7</b></div><i style="--bar:100%"></i>
+        <div>Warm air dryer <b>15.7</b></div><i style="--bar:22.21%"></i>
+        <div>Paper towels <b>2.6</b></div><i style="--bar:3.68%"></i>
+        <a href="https://pubmed.ncbi.nlm.nih.gov/25237036/" target="_blank" rel="noopener">Best et al., Journal of Hospital Infection, 2014 ↗</a>
+        <figcaption>These counts measure dispersal. A <a href="https://pubmed.ncbi.nlm.nih.gov/32794646/" target="_blank" rel="noopener">review of 23 studies ↗</a> found too little evidence to say which method poses a greater infection risk.</figcaption>
+      </figure>
+    </section>
+    <section class="dryer-row solution">
+      <div>
+        <small>02 / Our solution</small>
+        <h3>What if a hand dryer closed between uses?</h3>
+        <p>We couldn’t control the air in the whole restroom. We could change what happens inside the dryer between users.</p>
+        <p>Our design opens the door when you reach toward it. When you step away, the fan stops and the door closes to limit how much restroom air enters during the proposed UV-C self-cleaning cycle. The goal was to reduce bacteria on the chamber’s interior surfaces before the next person arrived.</p>
+        <p>I built the prototype and wrote the Arduino code. I used purple LEDs to test the timing. We didn’t test disinfection, and the design still draws in room air during drying.</p>
+        <button class="pill dark">Try the 3D dryer ↓</button>
+      </div>
+      <figure>
+        <video src="assets/hand-dryer-demo.mp4" controls muted loop playsinline preload="metadata" aria-label="Animated pitch showing the sensor opening the door for a pair of hands"></video>
+        <figcaption>My original pitch animation for the touchless door.</figcaption>
+      </figure>
+    </section>
+    <section class="dryer-row reverse">
+      <div>
+        <small>03 / Mechanical design</small>
+        <h3>Building the functioning prototype</h3>
+        <p>I built the housing in cardboard to see where the sensor, sliding door and drying chamber would fit.</p>
+        <p>The small hood above the door holds the motion sensor. Our design also included a drain for water and removable panels for maintenance.</p>
+      </div>
+      <figure><img src="assets/hand-dryer-assembled.webp" alt="Cardboard prototype with a curved silver cover, projecting sensor hood and clear lower door."></figure>
+    </section>
+    <section class="dryer-row">
+      <div>
+        <small>04 / Inside the housing</small>
+        <h3>How the door and fan fit together</h3>
+        <p>At the top left, a stepper motor winds the white cord to lift the clear door. In the center, the orange 3D-printed holder supports a hair dryer’s fan and motor and directs air down into the chamber.</p>
+        <p>The Arduino Uno sits on the right wall, above the white breadboard. It coordinates the parts you see here.</p>
+      </div>
+      <figure><img src="assets/hand-dryer-internals.webp" alt="Open prototype with the cord drum on the left, orange fan holder in the middle and control boards on the right."></figure>
+    </section>
+    <section class="dryer-row reverse">
+      <div>
+        <small>05 / Arduino &amp; C++</small>
+        <h3>Programming the touchless controls</h3>
+        <p>I wired a passive infrared sensor to the Uno and used LEDs on a breadboard to show when my code would switch the door motor, blower and cleaning light on or off.</p>
+        <p>People walking past could set off the sensor. I adjusted its sensitivity until it responded to movement within about a foot.</p>
+      </div>
+      <figure><img src="assets/hand-dryer-sensor-test.png" alt="My test circuit sketch connecting the Uno, breadboard, LEDs and motion sensor."></figure>
+    </section>
+    <section class="dryer-row">
+      <div>
+        <small>06 / Prototype test</small>
+        <h3>What happens if someone comes back?</h3>
+        <p>Watch the purple LEDs as a hand approaches. They switch off immediately. I used them to stand in for the proposed UV-C cleaning cycle.</p>
+        <p>After debugging my timer, I verified that motion paused the ten-minute countdown. Ten seconds after motion stopped, the countdown resumed where it left off.</p>
+        <p>I tested the control sequence. Measuring drying time and any reduction in contamination would require a finished unit.</p>
+      </div>
+      <figure><video class="vertical" src="assets/hand-dryer-prototype.mp4" controls playsinline preload="metadata" aria-label="Prototype test showing the LEDs switching off as a hand approaches and back on after it leaves"></video></figure>
+    </section>
+    <section class="dryer-tour">
+      <small>07 / Interactive model</small>
+      <h3 tabindex="-1">Try the dryer in 3D</h3>
+      <p>Simulate hands to open the door, then remove them to start the LED countdown. Try returning halfway through.</p>
+    </section>`;
+  const tour = story.querySelector(".dryer-tour");
+  const model = dryerExplorer();
+  tour.append(model);
+  story.querySelector("button").onclick = () => {
+    tour.querySelector("h3").focus({preventScroll:true});
+    tour.scrollIntoView({behavior:reduced.matches ? "instant" : "smooth"});
+  };
+  const pitch = story.querySelector("video");
+  if (!reduced.matches) pitch.autoplay = true;
+  return story;
+}
+
+function dryerExplorer() {
+  const panel = document.createElement("section");
+  panel.className = "dryer";
+  panel.setAttribute("aria-label", "Interactive hand dryer model");
+  panel.innerHTML = `
+    <div class="dryer-stage">
+      <canvas tabindex="0" aria-label="Hand dryer. Drag or use arrow keys to rotate. Use plus and minus to zoom."></canvas>
+      <div class="dryer-zoom"><button aria-label="Zoom out">−</button><button aria-label="Zoom in">+</button><button aria-label="Restore view">↺</button></div>
+      <span>Drag to rotate</span>
+    </div>
+    <div class="dryer-test">
+      <button class="pill dark">Simulate hands</button>
+      <button class="pill">Reset test</button>
+      <output aria-live="polite">Loading model…</output>
+    </div>
+    <div class="dryer-guide">
+      <div class="dryer-steps" role="group" aria-label="Choose a view"></div>
+      <div aria-live="polite"><strong></strong><div class="dryer-info"></div></div>
+      <div class="dryer-pages"><button aria-label="Previous view">← Back</button><button>Next →</button></div>
+    </div>
+    <small>Demo timing · 2 seconds without motion, then 8 seconds of purple LEDs. The Blender model combines the prototype electronics with a proposed steel shell. Power modules, wiring routes, mounts and the door switch are illustrative.</small>`;
+  let view = 0;
+  const [minus, plus, home, test, reset, prev, next] = panel.querySelectorAll("button");
+  const steps = panel.querySelector(".dryer-steps");
+  const title = panel.querySelector("strong");
+  prev.disabled = next.disabled = true;
+  const canvas = panel.querySelector("canvas");
+  const status = panel.querySelector("output");
+  const info = panel.querySelector(".dryer-info");
+  const views = [
+    ["Exterior", [0,215,0], 740, -.52,.14, "Select a label for a close-up or choose Inside to lift the cover. The small dome under the hood detects motion and triggers the sliding door."],
+    ["Inside", [0,219,0], 640, -.32,.12, "Select a part to inspect it. The stepper sits at the upper left, the blower in the center and the Arduino on the right wall. The red motor driver sits at the front of the shelf."],
+    ["Sensor", [0,352,143], 160, .45,-.52, "The passive infrared sensor sends motion signals to the Uno. I adjusted its sensitivity to limit triggers from passersby."],
+    ["Door lift", [-12,229,88], 493, -.32,.05, "The stepper turns a drum to wind the cord. The clear door rises along two guides. Try adding motion again as the door closes."],
+    ["Fan attachment", [0,286,-10], 280, .69,.42, "The orange 3D print holds the hair dryer’s fan and motor and directs air into the chamber. The black housing is hidden here so you can see the fan and motor. In Upper bay, follow the blue and yellow wires to the motor."],
+    ["Controls", [72,239,7], 294, -.73,.56, "The Arduino Uno reads the sensor. The breadboard distributes signals, the red driver controls the stepper and the relays switch the loads."],
+    ["LED strips", [0,160,16], 331, .23,-.51, "Two purple LED strips show when the cleaning timer is running. Motion pauses the timer and turns the lights off."],
+    ["Drain", [0,-6,-12], 435, .81,.36, "Sloped panels lead droplets through the grate into a collection bin. Rotate below the tray to trace the hose toward the wall drain."],
+    ["Upper bay", [0,306,0], 393, .23,.18, "The stepper winds the white cord above the blower. Its four wires run down the left support to the driver. The blue and yellow leads enter the black fan housing just above the orange 3D-printed holder."]
+  ];
+  const order = [0,1,8,2,3,4,5,7,6];
+  const buttons = order.map(i => {
+    const button = appendText(steps, "button", views[i][0]);
+    button.disabled = true;
+    return button;
+  });
+  let disposed = false;
+  let release = () => {};
+  panel.dispose = () => { disposed = true; release(); };
+  test.disabled = reset.disabled = true;
+  loadDryer().then(async T => {
+    if (disposed) return;
+    const model = await T.assembly();
+    if (disposed) return;
+    const renderer = new T.WebGLRenderer({canvas, alpha:true, antialias:true});
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.toneMapping = T.ACESFilmicToneMapping;
+    renderer.shadowMap.enabled = true;
+    const scene = new T.Scene();
+    const camera = new T.OrthographicCamera(-1,1,1,-1,1,3000);
+    const studio = new T.RoomEnvironment();
+    const generator = new T.PMREMGenerator(renderer);
+    const reflections = generator.fromScene(studio, .035);
+    scene.environment = reflections.texture;
+    studio.dispose();
+    generator.dispose();
+    const key = new T.DirectionalLight(0xfff5e7, 2);
+    key.position.set(-410,690,640);
+    key.target.position.y = 230;
+    scene.add(key.target);
+    key.castShadow = true;
+    key.shadow.mapSize.set(1024,1024);
+    Object.assign(key.shadow.camera, {left:-375,right:375,top:375,bottom:-375,far:1600});
+    key.shadow.normalBias = 1.2;
+    const glow = new T.PointLight(0x6542ff,0,242);
+    glow.position.set(0,106,22);
+    scene.add(key, glow, new T.HemisphereLight(0xffffff,0x99aabc,1));
+    // Batch static parts by assembly and finish, preserving moving pivots.
+    const groups = {};
+    const batches = new Map();
+    const materials = new Set();
+    model.updateMatrixWorld();
+    model.traverse(part => {
+      if (!part.isMesh) return;
+      let name = part.name.split("_")[0];
+      if (/^Drive_(Drum|Flange|Winding|Shaft)/.test(part.name)) name = "Spool";
+      if (/^Support_(Stepper|Motor)/.test(part.name)) name = "Harness";
+      if (name === "Duct" && (part.material.name === "Copper PLA" || /^Duct_(Pan|Recess)/.test(part.name))) name = "Air";
+      const id = name + part.material.uuid;
+      if (!batches.has(id)) batches.set(id, {name, material:part.material, pieces:[]});
+      const geometry = part.geometry.clone().applyMatrix4(part.matrixWorld);
+      batches.get(id).pieces.push(geometry);
+    });
+    for (const {name, material, pieces} of batches.values()) {
+      const group = groups[name] ||= new T.Group();
+      const geometry = T.mergeGeometries(pieces);
+      if (name === "Rotor") geometry.translate(0,-382,10);
+      if (name === "Spool") geometry.translate(0,-424,-93);
+      if (name === "Lift") geometry.translate(0,-424,0);
+      if (material.transparent) material.depthWrite = false;
+      materials.add(material);
+      const mesh = new T.Mesh(geometry, material);
+      mesh.castShadow = !material.transparent;
+      mesh.receiveShadow = true;
+      group.add(mesh);
+      scene.add(group);
+    }
+    // Long studio highlights and fine horizontal grain on the rolled steel.
+    const steel = [...materials].find(m => m.name === "Satin stainless");
+    steel.onBeforeCompile = shader => {
+      shader.fragmentShader = shader.fragmentShader.replace("#include <opaque_fragment>", `
+        float u = vViewPosition.x * .009 + vViewPosition.y * .003 + normal.x * 3.;
+        float grain = fract(sin(dot(floor(vViewPosition.xy*2.),vec2(.011,43.12)))*113.17);
+        outgoingLight *= .86 + .27*sin(u) + .075*grain;
+        outgoingLight += vec3(.28)*pow(max(0.,cos(u*1.7)),8.);
+        #include <opaque_fragment>
+      `);
+    };
+    groups.Rotor.position.set(0,382,-10);
+    groups.Spool.position.set(0,424,93);
+    groups.Lift.position.y = 424;
+    const jets = new T.Group();
+    const stream = new T.MeshBasicMaterial({color:0x53cfe9,transparent:true,opacity:.76});
+    materials.add(stream);
+    for (let i=0; i<16; i++) {
+      const dash = new T.Mesh(new T.CylinderGeometry(1,1.7,25,6), stream);
+      dash.position.set((i%8-3.5)*15,100, i<8 ? 3 : -23);
+      jets.add(dash);
+    }
+    scene.add(jets);
+    const emitter = [...materials].find(m => m.name === "Emitter");
+    const windowPane = [...materials].find(m => m.name === "Plexiglass");
+    let yaw, pitch, zoom, target, size;
+    let motion, lift, delay, cleaning, last, frame;
+    const pins = [
+      [0,2,0,345,157], [0,3,58,92,114],
+      [1,3,-85,416,93], [1,4,0,289,24], [1,5,130,254,0], [1,7,0,18,25]
+    ].map(([from,to,x,y,z]) => {
+      const pin = appendText(canvas.parentElement, "button", views[to][0]);
+      pin.className = "dryer-pin";
+      pin.dataset.side = (from ? [3,4] : [2]).includes(to) ? "left" : "right";
+      pin.onclick = () => {
+        select(order.indexOf(to));
+        buttons[order.indexOf(to)].focus({preventScroll:true});
+      };
+      return {pin,from,to,point:new T.Vector3(x,y,z)};
+    });
+    function draw() {
+      const aspect = canvas.clientWidth / canvas.clientHeight;
+      const half = size / (2 * zoom * Math.min(1,aspect));
+      Object.assign(camera, {left:-half*aspect,right:half*aspect,top:half,bottom:-half});
+      camera.updateProjectionMatrix();
+      camera.position.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(1100).add(target);
+      camera.lookAt(target);
+      renderer.render(scene,camera);
+      for (const {pin,from,to,point} of pins) {
+        pin.hidden = from !== view || Math.cos(yaw)<.75 || Math.abs(pitch)>.55 || zoom>1.3 || !!(motion || lift || cleaning);
+        if (pin.hidden) continue;
+        const pos = point.clone().project(camera);
+        const left = pin.dataset.side === "left";
+        const x = (pos.x+1)*canvas.clientWidth/2;
+        const edge = Math.max(4, (canvas.clientWidth - 530)/2);
+        pin.style[left ? "left" : "right"] = edge+"px";
+        pin.style.setProperty("--reach", Math.max(0,(left ? x : canvas.clientWidth-x)-edge-pin.offsetWidth)+"px");
+        pin.style.top = Math.max(20, Math.min(canvas.clientHeight-65,(1-pos.y)*canvas.clientHeight/2))+"px";
+      }
+    }
+    function inspect() {
+      const i = view;
+      const [,center,span,azimuth,elevation,description] = views[i];
+      const index = order.indexOf(i);
+      buttons.forEach((button,j) => button.setAttribute("aria-pressed", j === index));
+      title.textContent = (index+1) + " / 9   ·   " + views[i][0];
+      prev.disabled = !index;
+      next.disabled = false;
+      next.textContent = index === 8 ? "Start over ↺" : "Next · " + views[order[index+1]][0] + " →";
+      for (const [name, group] of Object.entries(groups)) {
+        group.visible = !i || !["Shell","Sensor","SensorCable"].includes(name);
+        if (i === 2) group.visible = name === "Sensor";
+        if (i === 3) group.visible = ["Drive","Door","Lift","Spool","Frame"].includes(name);
+        if (i === 4) group.visible = ["Air","Rotor"].includes(name);
+        if (i === 5) group.visible = ["Control","Support","Frame"].includes(name);
+        if (i === 6) group.visible = name === "LED";
+        if (i === 7) group.visible = name === "Drain";
+        if (name === "Wand") group.visible = false;
+      }
+      jets.visible = (motion || delay>0) && lift===1 && [0,1,4].includes(i);
+      info.textContent = description;
+      target = new T.Vector3(...center);
+      size = span;
+      yaw = azimuth;
+      pitch = elevation;
+      zoom = 1;
+      draw();
+    }
+    function tick(now) {
+      const dt = Math.max(0, (now-last)/1000);
+      last = now;
+      if (!motion) delay = Math.max(0,delay-dt);
+      const active = motion || delay>0;
+      lift = reduced.matches ? Number(active) : Math.max(0,Math.min(1,lift+(active?1:-1)*dt*1.25));
+      const fan = active && lift===1;
+      if (!active && !lift) cleaning = Math.max(0,cleaning-dt);
+      const lit = !active && !lift && cleaning>0;
+      glow.intensity = lit ? 115000 : 0;
+      windowPane.emissive.setHex(lit ? 0x643cff : 0);
+      windowPane.opacity = lift && [1,8].includes(view) ? .15 : .38;
+      emitter.emissive.setHex(lit ? 0x854aff : 0);
+      groups.Door.position.y = lift*154;
+      groups.Lift.scale.y = 1-lift*154/246;
+      groups.Spool.rotation.x = -lift*154/21;
+      jets.visible = fan && [0,1,4].includes(view);
+      if (fan && !reduced.matches) {
+        groups.Rotor.rotation.y += dt*13;
+        jets.children.forEach((dash,i) => dash.position.y = 156-((now*.15+i*31)%110));
+      }
+      const message = motion ? (fan ? "Drying · light off" : "Opening · light off")
+        : delay ? "No motion · closing in "+Math.ceil(delay)+" s"
+        : lift ? "Closing · light off" : lit ? "Cleaning · "+Math.ceil(cleaning)+" s" : "Ready · door closed";
+      if (status.value !== message) status.value = message;
+      if (message !== panel.dataset.state || !reduced.matches) draw();
+      panel.dataset.state = message;
+      if (delay || (!motion && (lift || cleaning)) || (motion && !reduced.matches)) frame = requestAnimationFrame(tick);
+    }
+    function run() {
+      cancelAnimationFrame(frame);
+      test.textContent = motion ? "Remove hands" : "Simulate hands";
+      last = performance.now();
+      tick(last);
+    }
+    test.onclick = () => {
+      motion = !motion;
+      delay = motion ? 0 : 2;
+      if (!cleaning) cleaning = 8;
+      run();
+    };
+    reset.onclick = () => {
+      motion = false;
+      lift = delay = cleaning = 0;
+      run();
+    };
+    function select(index) {
+      view = order[index];
+      inspect();
+      if (canvas.getBoundingClientRect().top < 58 && matchMedia("(max-width:760px)").matches) {
+        canvas.scrollIntoView({block:"start",behavior:reduced.matches ? "instant" : "smooth"});
+      }
+    }
+    home.onclick = inspect;
+    buttons.forEach((button,index) => {
+      button.disabled = false;
+      button.onclick = () => select(index);
+    });
+    prev.onclick = () => select(order.indexOf(view)-1);
+    next.onclick = () => select((order.indexOf(view)+1)%order.length);
+    function move(x,y,factor=1) {
+      yaw += x;
+      pitch = Math.max(-1.54,Math.min(1.54,pitch+y));
+      zoom = Math.max(.55,Math.min(4,zoom*factor));
+      draw();
+    }
+    minus.onclick = () => move(0,0,.8);
+    plus.onclick = () => move(0,0,1.25);
+    canvas.onkeydown = event => {
+      const step = {ArrowLeft:[-.16,0],ArrowRight:[.16,0],ArrowUp:[0,.16],ArrowDown:[0,-.16],"+":[0,0,1.25],"-":[0,0,.8]}[event.key];
+      if (step) { event.preventDefault(); move(...step); }
+    };
+    const hitTest = new T.Raycaster();
+    const details = {Sensor:2,Door:3,Drive:3,Lift:3,Spool:3,Air:4,Duct:4,Rotor:4,Control:5,Support:5,LED:6,Wand:6,Drain:7};
+    let startX, startY, previousX, previousY;
+    canvas.onpointerdown = e => {
+      startX = previousX = e.clientX;
+      startY = previousY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    };
+    canvas.onpointermove = e => {
+      if (!canvas.hasPointerCapture(e.pointerId)) return;
+      move((previousX-e.clientX)*.009,(e.clientY-previousY)*.009);
+      previousX = e.clientX;
+      previousY = e.clientY;
+    };
+    canvas.onpointerup = e => {
+      if (![1,8].includes(view) || Math.hypot(e.clientX-startX,e.clientY-startY)>5) return;
+      const rect = canvas.getBoundingClientRect();
+      hitTest.setFromCamera({x:2*(e.clientX-rect.left)/rect.width-1,y:1-2*(e.clientY-rect.top)/rect.height},camera);
+      const candidates = Object.keys(details).filter(name => groups[name].visible);
+      const hits = hitTest.intersectObjects(candidates.map(name => groups[name]));
+      const hit = hits.find(h => !h.object.material.transparent) || hits[0];
+      if (hit) {
+        view = details[candidates.find(name => groups[name] === hit.object.parent)];
+        inspect();
+      }
+    };
+    const resize = new ResizeObserver(() => {
+      if (!canvas.clientWidth) return;
+      renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
+      draw();
+    });
+    resize.observe(canvas);
+    release = () => {
+      cancelAnimationFrame(frame);
+      resize.disconnect();
+      scene.traverse(o => o.geometry?.dispose());
+      materials.forEach(m => m.dispose());
+      reflections.dispose();
+      renderer.dispose();
+      renderer.forceContextLoss();
+    };
+    inspect();
+    test.disabled = reset.disabled = false;
+    reset.onclick();
+  }).catch(error => {
+    release();
+    console.error(error);
+    panel.textContent = "The 3D model couldn’t load. See the interior photograph and prototype demonstration above.";
+  });
+  return panel;
+}
+
+function appendProjectLink(copy, item) {
+  const link = appendText(copy, "a", item.linkLabel || "View project ↗");
+  link.href = item.url;
+  link.className = "pill dark";
+}
+
+function openFromPage(key, trigger) {
+  history.pushState({fromPortfolio:true, triggerId:trigger.id}, "", "#" + key);
+  openBook(key, trigger);
+}
+
+function openBook(key, trigger) {
+  const {item, card, cover} = library.get(key);
+  returnFocus = trigger || card;
+  reader.classList.toggle("dryer-reader", item.slug === "hand-dryer");
+  reader.classList.toggle("nora-reader", item.slug === "noras-games");
+  const origin = returnFocus === card ? card.getBoundingClientRect() : null;
+  const copy = reader.querySelector(".copy");
+  copy.querySelector(".dryer")?.dispose();
+  copy.replaceChildren();
+  if (item.description) appendText(copy, "p", item.description);
+  if (item.url && item.linkAfterIntro) appendProjectLink(copy, item);
+  for (const section of item.sections || []) {
+    if (section.heading) appendText(copy, "h3", section.heading);
+    if (section.text) appendText(copy, "p", section.text);
+    if (section.illustration) copy.append(section.illustration());
+    if (section.image) {
+      const photo = new Image();
+      photo.src = section.image;
+      photo.alt = section.alt || "";
+      copy.append(photo);
+    }
+    if (section.video) {
+      const figure = document.createElement("figure");
+      figure.className = "reader-video";
+      figure.classList.toggle("portrait", section.portrait === true);
+      const video = document.createElement("video");
+      video.src = section.video;
+      video.controls = true;
+      video.playsInline = true;
+      video.muted = section.autoplay === true;
+      video.autoplay = section.autoplay === true;
+      video.loop = section.autoplay === true;
+      video.preload = "metadata";
+      video.setAttribute("aria-label", section.videoLabel);
+      figure.append(video);
+      appendText(figure, "figcaption", section.caption);
+      copy.append(figure);
+    }
+  }
+  if (item.url && !item.linkAfterIntro) appendProjectLink(copy, item);
+  hinge.querySelector(".jacket")?.remove();
+  hinge.prepend(cover.cloneNode(true));
+  reader.style.setProperty("--ink",cover.style.getPropertyValue("--ink"));
+  reader.querySelector("h2").textContent = item.title;
+  reader.querySelector(".sheet small").textContent = item.subtitle || "Selected project";
+  document.title = item.title + " — Julia DeLorenzo";
+  reader.showModal();
+  reader.scrollTop = 0;
+  syncPage();
+  const end = folio.getBoundingClientRect();
+  if (origin && !reduced.matches) {
+    const x = origin.left + origin.width/2 - end.left - end.width/2;
+    const y = origin.top + origin.height/2 - end.top - end.height/2;
+    folio.animate([{transform:"translate("+x+"px,"+y+"px) scale("+origin.width/end.width+")"}, {transform:"none"}],
+      {duration:540,easing:"cubic-bezier(.2,.75,.25,1)"});
+  }
+}
+
+// Grow the right-hand sheet into the reading surface before the text scrolls up.
+function syncPage() {
+  if (!reader.open) return;
+  const t = Math.min(1,reader.scrollTop / (reader.clientHeight * .45));
+  reader.style.setProperty("--progress",t);
+  reader.querySelector(".satellite-scene")?.scrub();
+  reader.querySelector(".nora-deployment")?.scrub();
+}
+reduced.addEventListener("change", syncPage);
+reader.addEventListener("scroll",syncPage,{passive:true});
+window.addEventListener("resize",syncPage);
+reader.querySelector(".continue").onclick = () => {
+  const opening = reader.querySelector(".copy > h3:first-child, .dryer-story .intro");
+  const top = opening
+    ? reader.scrollTop + opening.getBoundingClientRect().top - 86
+    : reader.clientHeight * (reduced.matches ? .47 : 1.07);
+  reader.scrollTo({top, behavior:reduced.matches ? "instant" : "smooth"});
+};
+const homeTitle = document.title;
+function route() {
+  const key = location.hash.slice(1);
+  if (library.has(key)) return openBook(key, document.getElementById(history.state?.triggerId || ""));
+  if (reader.open) {
+    reader.querySelectorAll("video").forEach(video => video.pause());
+    folio.getAnimations().forEach(animation => animation.cancel());
+    reader.querySelector(".dryer")?.dispose();
+    reader.close();
+    document.title = homeTitle;
+    const trigger = returnFocus;
+    // Let fragment navigation finish before restoring focus.
+    requestAnimationFrame(() => {
+      if (!reader.open) trigger.focus({preventScroll:true});
+    });
+  }
+}
+function closeBook() {
+  if (history.state?.fromPortfolio) history.back();
+  else {
+    history.replaceState(null,"",location.pathname + location.search);
+    route();
+  }
+}
+reader.oncancel = e => {e.preventDefault();closeBook();};
+reader.querySelector(".exit").onclick = reader.querySelector(".return").onclick = closeBook;
+window.addEventListener("popstate",route);
+const shelf = document.querySelector("#projects .shelf");
+renderCards(shelf, stories, "story");
+renderCards(shelf, projects, "project");
+const aerospaceLink = document.querySelector("#aerospace-link");
+aerospaceLink.onclick = event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  event.preventDefault();
+  openFromPage(aerospaceLink.hash.slice(1), aerospaceLink);
+};
+route();
 const menu = document.querySelector(".menu");
 function expand(open) {
   menu.setAttribute("aria-expanded", open);
@@ -48,4 +1217,3 @@ function expand(open) {
 menu.onclick = () => expand(menu.getAttribute("aria-expanded") !== "true");
 document.addEventListener("click", e => { if (!menu.contains(e.target)) expand(false); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") expand(false); });
-

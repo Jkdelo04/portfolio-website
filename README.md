@@ -1,30 +1,23 @@
-# Julia DeLorenzo portfolio
+# Julia DeLorenzo · Software Developer
 
-A static personal portfolio. Open `index.html` in a browser; no installation or build step is required. Relative paths allow hosting at a domain root or a GitHub Pages repository path.
+[Explore my portfolio](https://jkdelo04.github.io/portfolio-website/) · [View my résumé](Julia-DeLorenzo.pdf)
 
-See the [documentation index](docs/README.md) and [agent instructions](AGENTS.md) for the project map and workflow.
+I’m a computer science student at Colorado School of Mines, graduating in May 2027. I build software that helps people spot production delays, automate repetitive work, and make sense of complex systems.
 
-## Add a project
+## Explore the bookshelf
 
-1. Add a portrait image to this folder, ideally around 720 by 1000 pixels.
-2. In `projects.js`, copy the example inside the brackets, remove the leading `//`, and replace the sample values. Keep the comma at the end.
-3. Save and reload `index.html`. Click the card to verify its description and destination.
+I designed the homepage as a bookshelf so you can pick a story that interests you and open it without losing your place. Each book has its own URL, so you can share a story directly.
 
-The image and URL fields are optional. Without an image the card uses the default artwork. Without a URL the dialog shows only the description. An empty list restores the coming-soon message. Keep unpublished details out of a public repository, including comments.
+Where did a satellite panel spend the most time waiting? Open **Aerospace** to explore that question in an interactive dashboard. You can compare four panels and trace a delay to a specific production step using fictional data.
 
-## Update the page
+Open **Nora’s Games** to see the Nerts board, Friends screen, and sample leaderboard, and read how I built an online card game for my partner and me. You can also visit the live game. [Nora’s Games](https://noras-games.com)
 
-- `index.html` holds the introduction, experience, social links, and email.
-- `site.js` holds the five background stories and dialog behavior.
-- `Julia-DeLorenzo.pdf` is a public copy without the phone number or projects. Check any replacement before publishing.
-- `style.css` controls layout and colors. The five cover images share `covers.png`. Inter is bundled under the license in `OFL.txt`.
-- `Book.blend` and `Book.png` are artwork assets.
+Open [Hand Dryer](https://jkdelo04.github.io/portfolio-website/#story/hand-dryer) to see the pitch animation I drew and watch my cardboard prototype respond to a hand. In the interactive Blender model, choose **Inside** to inspect the mechanism. Select **Simulate hands** and **Remove hands** to try the touchless sequence. Follow the nine views with **Next** or select a label on the model. Purple LEDs represent the cleaning cycle. The story links to the research behind its airborne bacteria chart.
 
-## Verify
+## How I built it
 
-Run `node --check projects.js` and `node --check site.js` if Node.js is available. Open `index.html` and check links, project and story dialogs, keyboard navigation, and the mobile menu at narrow and wide widths. There is no configured automated test suite, build, or CI in this folder.
+The site runs on HTML, CSS, and vanilla JavaScript. CSS draws the book covers and animates the bindings. For the satellite illustration, I rendered the frames in Blender and combined them into a single WebP image. The browser loads it when you open the story and selects a frame as you scroll. Readers who prefer reduced motion see the fully separated components.
 
-## Publish
+The dryer uses a local Three.js bundle that loads when you open the story. Its accelerated simulation illustrates the control logic. The power hardware and cable routing are conceptual, and the model does not establish drying or cleaning performance.
 
-The [GitHub repository](https://github.com/Jkdelo04/portfolio-website) publishes the site with GitHub Pages from the root of `main`. After pushing changes, check the [published site](https://jkdelo04.github.io/portfolio-website/) after deployment.
-
+To run the site locally, open [index.html](index.html) in a browser. No installation or build step is required.

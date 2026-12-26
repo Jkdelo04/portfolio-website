@@ -1,0 +1,27 @@
+# Only include files reviewed for publication.
+/*
+!/.gitignore
+!/README.md
+!/.nojekyll
+!/index.html
+!/style.css
+!/projects.js
+!/site.js
+!/Julia-DeLorenzo.pdf
+!/inter.woff2
+!/OFL.txt
+!/mark.svg
+
+!/assets/
+/assets/*
+!/assets/satellite.webp
+!/assets/nerts-board.png
+!/assets/noras-social-demo.png
+!/assets/hand-dryer-front.jpg
+!/assets/hand-dryer-side.jpg
+!/assets/hand-dryer-sensor-test.png
+!/assets/hand-dryer-demo.mp4
+!/assets/hand-dryer-assembled.webp
+!/assets/hand-dryer-internals.webp
+!/assets/hand-dryer-prototype.mp4
+!/assets/hand-dryer-3d.js
