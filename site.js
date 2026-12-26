@@ -19,31 +19,30 @@ const stories = [
         text: "We started by connecting two legacy systems. The team used one to order parts and the other to track each stage of the build. Until then, someone had to copy order details from one system into the other by hand. We automated that transfer to eliminate copying errors."
       },
       {
-        text: "We then built Grafana dashboards to show the team what was happening on the manufacturing floor. I wrote PostgreSQL queries that let managers trace a delay to a specific step and see how long work had been on hold."
-      },
-      {
-        text: "ExoTerra’s manufacturing team now uses our dashboards every day to find where they’re losing time. Addressing those delays has helped the team save hundreds of hours of work and millions of dollars."
+        text: "I wrote PostgreSQL queries to measure how long work had been on hold at each production step. In Grafana, I showed managers where a build had stopped so they could follow a delay back to the step that needed attention. ExoTerra’s manufacturing team uses the dashboards daily."
       },
       { illustration: satelliteBreakdown },
       {
-        heading: "The deadline is approaching. What’s holding up delivery?",
-        text: "Before the morning meeting, the production manager checks the dashboard to find out which panel has been waiting the longest and where work stopped.",
+        heading: "When did the wait actually start?",
+        text: "For this example, I measure the wait from the pause on the Cells step. The earlier frame approval tells me when the frame passed inspection, but it doesn’t tell me when work stopped. I check for a restart on the same step before treating the wait as complete.",
+        illustration: recordTrace
+      },
+      {
+        heading: "Which panels are waiting?",
+        text: "Try the same check in this fictional dashboard. Open Solar wings, choose Panel C and select the pause on the Cells row. Then compare the four panels and check the sign-offs.",
         illustration: productionHistory,
         demoLabel: "Explore the interactive dashboard"
       },
       {
         heading: "What would help the team finish?",
-        text: "The manager notices that three panels stalled at cell inspection. AJ was the last person to sign off on Panel C before the pause, so the manager asks AJ what the team needs."
+        text: "Three panels waited for cell inspection. AJ approved the cells on A and D and signed off on C’s frame, so the manager asks AJ about the inspection process."
       },
       {
-        text: "AJ explains that two teams share one inspection station. Together, AJ and the manager work out a schedule so each team knows when it can use the station."
+        text: "The timestamps show a pattern, but only the conversation reveals the cause. AJ explains that two teams share one inspection station. Together, AJ and the manager work out a schedule so each team knows when it can use the station."
       },
       {
         heading: "What I took away",
-        text: "I learned how much a project depends on data the team can trust. I had to check that the dashboard showed only what the production records could confirm. A timestamp could tell a manager when work stopped. It took a conversation with the team to understand why."
-      },
-      {
-        text: "I also learned how to break a complex build into steps a manager could understand at a glance. Seeing the same inspection hold up several panels gave the manager a place to start. That’s where a dashboard can help a team keep production moving and finish on time without cutting corners on quality."
+        text: "I learned to check what a production record could actually prove. A sign-off tells me who approved a step. It gives me someone to ask about a delay, but it can’t tell me who caused it."
       }
     ]
   },
@@ -218,7 +217,7 @@ function satelliteBreakdown() {
   return scene;
 }
 
-function productionHistory() {
+function fictionalProduction() {
   const steps = ["Frame", "Cells", "Connections"];
   const snapshot = 120;
   // Events are minutes after 09:00, grouped by inspection step.
@@ -229,6 +228,34 @@ function productionHistory() {
     { id:"D", complete:[10,60,110], signedBy:["Jake","AJ","Luka"], pauses:[[1,20,40]] }
   ];
   const time = minute => Math.floor(9 + minute / 60) + ":" + String(minute % 60).padStart(2,"0");
+  return {steps, snapshot, runs, time};
+}
+
+function recordTrace() {
+  const {steps, snapshot, runs, time} = fictionalProduction();
+  const panel = runs.find(run => run.id === "C");
+  const [,start] = panel.pauses.find(([step]) => steps[step] === "Cells");
+  const frame = panel.complete[0];
+  const figure = document.createElement("figure");
+  figure.className = "record-trace";
+  appendText(figure, "figcaption", "From order to dashboard · Fictional example");
+  const list = appendText(figure, "ol", "");
+  const stages = [
+    ["Order record", "Two solar wings need four panels. The order lists frames, cells and connectors."],
+    ["Production record", `Each panel gets a run. ${panel.signedBy[0]} approved Panel C’s frame at ${time(frame)}. Cell inspection paused ${start - frame} minutes later at ${time(start)}.`],
+    ["PostgreSQL query", `Panel C has no restart for Cells. Counting from the frame approval would give ${snapshot - frame} minutes. Instead, subtract the pause time from the ${time(snapshot)} snapshot.`],
+    ["Grafana display", `Panel C · Cells · ${snapshot - start} minutes waiting so far.`]
+  ];
+  for (const [label, detail] of stages) {
+    const row = appendText(list, "li", "");
+    appendText(row, "strong", label);
+    appendText(row, "span", detail);
+  }
+  return figure;
+}
+
+function productionHistory() {
+  const {steps, snapshot, runs, time} = fictionalProduction();
   const status = run => run.complete.length === steps.length ? "Finished"
     : run.pauses.some(([, , end]) => !end) ? "Paused" : "Running";
   const demo = document.createElement("div");
@@ -351,7 +378,7 @@ function productionHistory() {
     if (page === 4) {
       return [
         "Did other panels have to wait, too?",
-        "Panels A and D each waited 20 minutes for someone to check their solar cells. Panel C has been waiting 65 minutes and counting.",
+        "A and D waited equally long for cell inspection. B had no recorded wait at this step. C has the longest wait and is still paused.",
         "Click Sign-offs to see who approved the earlier inspections.",
         "Sign-offs →"
       ];
