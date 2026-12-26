@@ -8,7 +8,7 @@ const stories = [
     ]
   },
   {
-    title: "Aerospace", subtitle: "Satellite production",
+    title: "Aerospace", slug: "aerospace", subtitle: "Satellite Manufacturing Analytics",
     sections: [
       {
         heading: "What we built at ExoTerra",
@@ -55,7 +55,7 @@ const stories = [
   },
   {
     slug: "noras-games",
-    title: "Nora’s Games", subtitle: "Full-stack development",
+    title: "Nora’s Games", subtitle: "Real-Time Multiplayer Platform",
     description: "My partner and I live 2,000 miles apart. Nerts is one of our favorite card games, so I built Nora’s Games to give us a place to play together online.",
     linkAfterIntro: true,
     sections: [
@@ -99,7 +99,7 @@ const stories = [
   },
   {
     slug: "hand-dryer",
-    title: "Hand Dryer", subtitle: "Hardware prototyping",
+    title: "Hand Dryer", subtitle: "Embedded Controls · Arduino & C++",
     sections: [{illustration: dryerStory}]
   }
 ];
@@ -112,9 +112,9 @@ const library = new Map();
 let returnFocus;
 const colors = ["#115540", "#193aba", "#ed5125", "#211f22", "#f1b732"];
 
-function renderCards(shelf, items, type) {
-  const offset = shelf.childElementCount;
-  items.forEach((item, index) => {
+function registerBooks(items, type) {
+  const offset = library.size;
+  return items.map((item, index) => {
     const i = offset + index;
     const key = type + "/" + encodeURIComponent(item.slug || item.title.toLowerCase().replace(/\s+/g, "-"));
     const card = document.createElement("button");
@@ -146,7 +146,7 @@ function renderCards(shelf, items, type) {
     card.append(cover);
     library.set(key, {item, card, cover});
     card.onclick = () => openFromPage(key, card);
-    shelf.append(card);
+    return card;
   });
 }
 
@@ -1098,10 +1098,10 @@ function openFromPage(key, trigger) {
 
 function openBook(key, trigger) {
   const {item, card, cover} = library.get(key);
-  returnFocus = trigger || card;
+  returnFocus = trigger || (card.isConnected ? card : document.getElementById("projects"));
   reader.classList.toggle("dryer-reader", item.slug === "hand-dryer");
   reader.classList.toggle("nora-reader", item.slug === "noras-games");
-  const origin = returnFocus === card ? card.getBoundingClientRect() : null;
+  const origin = trigger === card ? card.getBoundingClientRect() : null;
   const copy = reader.querySelector(".copy");
   copy.querySelector(".dryer")?.dispose();
   copy.replaceChildren();
@@ -1185,7 +1185,9 @@ function route() {
     const trigger = returnFocus;
     // Let fragment navigation finish before restoring focus.
     requestAnimationFrame(() => {
-      if (!reader.open) trigger.focus({preventScroll:true});
+      if (reader.open) return;
+      trigger.focus({preventScroll:true});
+      trigger.scrollIntoView({block:"nearest", inline:"nearest", behavior:"instant"});
     });
   }
 }
@@ -1200,8 +1202,28 @@ reader.oncancel = e => {e.preventDefault();closeBook();};
 reader.querySelector(".exit").onclick = reader.querySelector(".return").onclick = closeBook;
 window.addEventListener("popstate",route);
 const shelf = document.querySelector("#projects .shelf");
-renderCards(shelf, stories, "story");
-renderCards(shelf, projects, "project");
+registerBooks(stories, "story");
+const phoneShelf = matchMedia("(max-width:740px)");
+function revealCover(card) {
+  if (phoneShelf.matches) shelf.scrollLeft = card.offsetLeft - shelf.clientWidth * .06;
+}
+shelf.addEventListener("focusin", event => {
+  if (event.target.matches(":focus-visible")) revealCover(event.target);
+});
+function arrangeShelf() {
+  const featured = phoneShelf.matches
+    ? ["aerospace", "noras-games", "hand-dryer"]
+    : ["hand-dryer", "aerospace", "noras-games"];
+  const focused = shelf.contains(document.activeElement) ? document.activeElement : null;
+  shelf.prepend(...featured.map(slug => library.get("story/" + slug).card));
+  const selected = focused || (reader.open && shelf.contains(returnFocus) ? returnFocus : null);
+  if (focused) focused.focus({preventScroll:true});
+  if (selected) revealCover(selected);
+  else shelf.scrollLeft = 0;
+}
+arrangeShelf();
+phoneShelf.addEventListener("change", arrangeShelf);
+shelf.append(...registerBooks(projects, "project"));
 const aerospaceLink = document.querySelector("#aerospace-link");
 aerospaceLink.onclick = event => {
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
