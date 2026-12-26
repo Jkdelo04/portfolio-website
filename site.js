@@ -1217,14 +1217,20 @@ function selectBook(card) {
   previousBook.setAttribute("aria-disabled", !card.previousElementSibling);
   nextBook.setAttribute("aria-disabled", !card.nextElementSibling);
 }
-function revealCover(card) {
+function revealCover(card, animate = false) {
   if (!card) return;
   selectBook(card);
-  if (phoneShelf.matches) shelf.scrollLeft = card.offsetLeft - shelf.firstElementChild.offsetLeft;
+  if (!phoneShelf.matches) return;
+  shelf.scrollTo({
+    left: card.offsetLeft - (shelf.clientWidth - card.offsetWidth) / 2,
+    behavior: animate && !reduced.matches ? "smooth" : "instant"
+  });
 }
-previousBook.onclick = () => revealCover(currentBook.previousElementSibling);
-nextBook.onclick = () => revealCover(currentBook.nextElementSibling);
-shelf.addEventListener("scroll", () => {
+previousBook.onclick = () => revealCover(currentBook.previousElementSibling, true);
+nextBook.onclick = () => revealCover(currentBook.nextElementSibling, true);
+
+// Wait for snapping to finish so intermediate covers don't undo a second tap.
+function syncShelfPosition() {
   if (!phoneShelf.matches) return;
   const center = shelf.scrollLeft + shelf.clientWidth / 2;
   for (const card of shelf.children) {
@@ -1233,9 +1239,17 @@ shelf.addEventListener("scroll", () => {
       break;
     }
   }
-});
+}
+if ("onscrollend" in shelf) shelf.addEventListener("scrollend", syncShelfPosition);
+else {
+  let settled;
+  shelf.addEventListener("scroll", () => {
+    clearTimeout(settled);
+    settled = setTimeout(syncShelfPosition, 120);
+  });
+}
 shelf.addEventListener("focusin", event => {
-  if (event.target.matches(":focus-visible") && !reader.open) revealCover(event.target);
+  if (event.target.matches(":focus-visible") && !reader.open) revealCover(event.target, true);
 });
 shelf.addEventListener("keydown", event => {
   if (!phoneShelf.matches || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -1262,7 +1276,7 @@ function arrangeShelf() {
 shelf.append(...registerBooks(projects, "project"));
 arrangeShelf();
 phoneShelf.addEventListener("change", arrangeShelf);
-window.addEventListener("resize", () => revealCover(currentBook));
+new ResizeObserver(() => revealCover(currentBook)).observe(shelf);
 const aerospaceLink = document.querySelector("#aerospace-link");
 aerospaceLink.onclick = event => {
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;

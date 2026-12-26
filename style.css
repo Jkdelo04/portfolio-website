@@ -151,7 +151,8 @@ article small{order:-1;text-align:left}
   transform:translate(-50%,-50%) rotate(-33deg) scaleX(calc(.05 + var(--n)*.064))
 }
 @media(max-width:740px){
-  .volume:is(:hover,:focus-visible){transform:translateY(-12px)}
+  .shelf .volume:is(:hover,:focus-visible){transform:none}
+  .shelf .jacket{inset-inline:4.5%}
   #projects{padding-bottom:0}
   #projects>p{margin-bottom:0}
   .shelf-controls{display:flex;align-items:center;justify-content:center;gap:16px;margin:0 auto 28px}
@@ -161,10 +162,10 @@ article small{order:-1;text-align:left}
   .shelf-controls output{font-variant-numeric:tabular-nums}
   .shelf{
     width:100%;overflow-x:auto;flex-wrap:nowrap;justify-content:start;gap:10px;
-    scroll-snap-type:x mandatory;scroll-padding-inline:6%;scrollbar-width:none;
-    padding:42px 6% 44px
+    scroll-snap-type:x mandatory;scrollbar-width:none;
+    padding:42px 16.5% 44px
   }
-  .shelf .volume:nth-child(n){flex-basis:76%;scroll-snap-align:start;--r:0deg;--y:0%}
+  .shelf .volume:nth-child(n){flex-basis:100%;scroll-snap-align:center;--r:0deg;--y:0%}
 }
 
 /* Opening and reading */
