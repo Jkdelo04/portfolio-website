@@ -179,7 +179,7 @@ html:has(#reader[open]){overflow:hidden}
 .exit,.return,.continue{font-size:15px;font-weight:550}
 .exit{position:fixed;top:20px;left:4vw;z-index:5;border-radius:36px;background:var(--paper);padding:12px 18px;box-shadow:0 2px 8px #201d141c}
 .runway{height:145dvh;pointer-events:none}
-.stage{height:100dvh;position:sticky;top:0;perspective:2000px}
+.stage{container-type:inline-size;height:100dvh;position:sticky;top:0;perspective:2000px}
 .folio{
   position:absolute;left:50%;top:50%;width:var(--w);height:var(--h);
   translate:0 -50%;transform-style:preserve-3d;
@@ -201,8 +201,8 @@ html:has(#reader[open]){overflow:hidden}
 }
 .sheet{
   pointer-events:auto;display:flex;align-items:center;justify-content:center;flex-direction:column;
-  left:calc(-50vw * var(--progress));top:calc((var(--h) - 100dvh)*.5*var(--progress));
-  width:calc(var(--w) + (100vw - var(--w))*var(--progress));
+  left:calc(-50cqw * var(--progress));top:calc((var(--h) - 100dvh)*.5*var(--progress));
+  width:calc(var(--w) + (100cqw - var(--w))*var(--progress));
   height:calc(var(--h) + (100dvh - var(--h))*var(--progress));
   background:var(--paper);box-shadow:0 3px #d7cdbb,0 5px #fff9ec,0 8px var(--ink),0 20px 55px #24190e55;
   animation:fade .25s;
@@ -348,7 +348,9 @@ html:has(#reader[open]){overflow:hidden}
 .nora-reader .copy{background:var(--nora-paper);border:var(--nora-border);border-radius:14px;box-shadow:var(--nora-shadow);padding:clamp(18px,4vw,42px)}
 .nora-reader .copy p{color:var(--nora-ink)}
 .nora-reader .copy p:first-child{font-family:Inter,sans-serif;font-weight:600}
-.nora-reader .exit,.nora-reader .copy .pill{
+.nora-reader .opening{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.nora-reader .opening :is(button,.pill){margin:0;padding:10px;font-size:14px}
+.nora-reader .exit,.nora-reader .opening button,.nora-reader .opening .pill{
   background:var(--nora-mint);color:var(--nora-blue);border:var(--nora-border);
   border-radius:9px;box-shadow:var(--nora-shadow);font-family:var(--nora-type);font-weight:800
 }
@@ -356,11 +358,14 @@ html:has(#reader[open]){overflow:hidden}
 .nora-reader .copy img{border:var(--nora-border);border-radius:14px;box-shadow:var(--nora-shadow)}
 .nora-panel{margin:24px 0 0;padding:clamp(12px,3vw,24px);border:var(--nora-border);border-radius:14px;background:var(--nora-cream);box-shadow:var(--nora-shadow)}
 .nora-panel figcaption{margin-bottom:18px}
+.nora-stack:focus-visible{outline:3px solid var(--nora-blue);outline-offset:6px}
+.nora-stack video{display:block;width:100%;aspect-ratio:1200/1060;margin-bottom:12px;border:var(--nora-border);border-radius:14px;box-shadow:var(--nora-shadow)}
+.nora-stack a{display:inline-block;margin-bottom:20px;color:var(--nora-blue);font-size:15px;text-decoration:underline}
 .nora-stack ol{list-style:none;padding:0;margin:0;display:grid;gap:24px;grid-template-columns:repeat(3,minmax(0,1fr))}
 .nora-stack li{position:relative;padding:12px;background:var(--nora-mint);border:2px solid var(--nora-blue);border-radius:9px}
 .nora-stack li:nth-child(2){background:#e5eaf9}
 .nora-stack li:nth-child(3){background:var(--nora-pink)}
-.nora-stack li+li::before{content:"↔";position:absolute;right:calc(100% + 4px);top:50%;translate:0 -50%;font-weight:800}
+.nora-stack li+li::before{content:"→";position:absolute;right:calc(100% + 4px);top:50%;translate:0 -50%;font-weight:800}
 .nora-stack strong,.nora-stack span{display:block}
 .nora-stack span{margin-top:8px;color:var(--nora-ink);font-size:.875rem;line-height:1.45}
 .nora-capture{position:relative;overflow:hidden;margin:12px 0;background:var(--nora-paper)}
@@ -408,9 +413,9 @@ html:has(#reader[open]){overflow:hidden}
   .nora-deploy-rail::before{height:100%}
   .nora-deployment li.reached{border-color:#b1c6ef;box-shadow:none}
 }
-@media(max-width:620px){
+@media(max-width:860px){
   .nora-stack ol{grid-template-columns:1fr}
-  .nora-stack li+li::before{content:"↕";right:50%;top:auto;bottom:100%;translate:50% -2px}
+  .nora-stack li+li::before{content:"↓";right:50%;top:auto;bottom:100%;translate:50% -2px}
 }
 .satellite-scene{
   width:min(1120px,90vw);margin:0 0 0 50%;position:relative;left:max(-560px,-45vw)
@@ -672,7 +677,7 @@ html:has(#reader[open]){overflow:hidden}
 @media(max-width:740px){
   #reader{--w:min(80vw,49dvh)}
   .folio{left:calc(50% - var(--w)/2)}
-  .sheet{left:calc((var(--w) - 100vw)*.5*var(--progress))}
+  .sheet{left:calc((var(--w) - 100cqw)*.5*var(--progress))}
   .hinge{animation-name:mobile-turn;opacity:0}
   .exit{font-size:13px;top:12px;padding:10px 14px}
   @keyframes mobile-turn{0%{transform:rotateY(0);opacity:1}70%{opacity:1}100%{transform:rotateY(-130deg);opacity:0}}

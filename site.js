@@ -58,18 +58,13 @@ const stories = [
     slug: "noras-games",
     title: "Nora’s Games", subtitle: "Real-Time Multiplayer Platform",
     description: "My partner and I live 2,000 miles apart. Nerts is one of our favorite card games, so I built Nora’s Games to give us a place to play together online.",
-    linkAfterIntro: true,
+    summary: "I built this multiplayer Nerts game independently with the MERN stack (MongoDB, Express, React and Node.js) and deployed it on Render.",
     sections: [
       {
-        heading: "Learning the stack from scratch",
-        text: "I started the project without AI assistance because I wanted to learn full-stack development and system design firsthand. I chose the MERN stack and used a single card move to trace how the browser, server, and database work together.",
+        heading: "Two players, no turns",
+        text: "We race to empty our Nerts piles by playing cards onto shared piles called foundations. I drew the pixel-art faces and backs so we could tell our decks apart.",
+        demoLabel: "Walk through a move",
         illustration: noraStack
-      },
-      {
-        heading: "Keeping two players in sync",
-        text: "In Nerts, both players can make moves at the same time. I made the server responsible for validating moves and updating the shared game state. It streams updates to both browsers, sending each player a view of the board that keeps the other player’s face-down cards hidden. I also drew the pixel-art card faces and backs for the blue and green decks.",
-        image: "assets/nerts-board.png",
-        alt: "A sample deal in Nora’s Games, with the green and blue players’ pixel-art decks on either side of the shared foundations."
       },
       {
         heading: "Finding friends",
@@ -88,7 +83,7 @@ const stories = [
       },
       {
         heading: "Learning to develop with Codex",
-        text: "Once I understood how the pieces fit together, I introduced Codex into my workflow to learn how to develop with AI. I used it to explore implementation options and ask questions about proposed changes. I set the requirements, traced how changes affected the app, and reviewed and tested them before deciding what to keep."
+        text: "I learned the stack on my own first. Later, I asked Codex for options, traced each proposed change through the app and tested it before deciding what to keep."
       },
       {
         heading: "What I want to build next",
@@ -96,7 +91,7 @@ const stories = [
       }
     ],
     url: "https://noras-games.com",
-    linkLabel: "Visit Nora’s Games ↗"
+    linkLabel: "Play live ↗"
   },
   {
     slug: "hand-dryer",
@@ -585,15 +580,34 @@ function productionHistory() {
 function noraStack() {
   const diagram = document.createElement("figure");
   diagram.className = "nora-panel nora-stack";
-  appendText(diagram, "figcaption", "How a card move travels through the MERN stack");
-  const layers = appendText(diagram, "ol", "");
-  const steps = [
-    ["React · Browser", "Sends the selected card and its destination. Renders the updated board."],
-    ["Express + Node.js · Render", "Validates the move, saves the new state, and streams each player’s view back to their browser."],
-    ["MongoDB · Database", "Stores accounts, match state, and completed results."]
+  appendText(diagram, "figcaption", "Sample quick game · Watch the blue work piles");
+  const replay = document.createElement("video");
+  replay.src = "assets/nerts-quick.mp4?v=results";
+  replay.poster = "assets/nerts-board.png";
+  replay.muted = replay.loop = replay.controls = replay.playsInline = true;
+  replay.setAttribute("aria-label", "Sample Nerts replay. Both players fill open work piles from their Nerts piles. Nora plays a red five on a black six. Julia moves a stack of eight, seven and six onto a red nine. Nora empties her pile and wins 14 to 12.");
+  diagram.append(replay);
+  if (!reduced.matches) {
+    const start = new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio < 0.5) return;
+      start.disconnect();
+      if (!reduced.matches && reader.open) replay.play().catch(() => {});
+    }, {threshold:0.5});
+    start.observe(replay);
+    reader.addEventListener("close", () => start.disconnect(), {once:true});
+  }
+  const fullSize = appendText(diagram, "a", "Open full-size starting board ↗");
+  fullSize.href = replay.poster;
+  fullSize.target = "_blank";
+  fullSize.rel = "noopener";
+  const steps = appendText(diagram, "ol", "");
+  const moves = [
+    ["1. We play at once", "Nora moves the ace of diamonds to an empty foundation as I draw three cards from my blue deck. Each React client sends its own action."],
+    ["2. The server checks", "The server checks that the ace can start a pile and that I’m drawing from my own deck. If my draw saves first in MongoDB, the server rechecks Nora’s move against the updated board."],
+    ["3. Both boards update", "We both see the ace in the middle and the top card I drew. Each browser gets its own update with that player’s last action number. For each face-down deck, the server sends only a count."]
   ];
-  for (const [label, detail] of steps) {
-    const layer = appendText(layers, "li", "");
+  for (const [label, detail] of moves) {
+    const layer = appendText(steps, "li", "");
     appendText(layer, "strong", label);
     appendText(layer, "span", detail);
   }
@@ -1141,7 +1155,6 @@ function openBook(key, trigger) {
   opening.hidden = !item.summary;
   if (item.summary) appendText(opening, "p", item.summary);
   if (item.description) appendText(copy, "p", item.description);
-  if (item.url && item.linkAfterIntro) appendProjectLink(copy, item);
   for (const section of item.sections || []) {
     if (section.heading) appendText(copy, "h3", section.heading);
     if (section.text) appendText(copy, "p", section.text);
@@ -1183,7 +1196,7 @@ function openBook(key, trigger) {
       copy.append(figure);
     }
   }
-  if (item.url && !item.linkAfterIntro) appendProjectLink(copy, item);
+  if (item.url) appendProjectLink(item.summary ? opening : copy, item);
   hinge.querySelector(".jacket")?.remove();
   hinge.prepend(cover.cloneNode(true));
   reader.style.setProperty("--ink",cover.style.getPropertyValue("--ink"));
