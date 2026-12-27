@@ -66,7 +66,7 @@ const stories = [
   {
     slug: "hand-dryer",
     title: "Hand Dryer", subtitle: "Embedded Controls · Arduino & C++",
-    summary: "I programmed an Arduino Uno in C++ to control the door motor, fan and purple LEDs from a motion sensor. In my prototype, a returning hand paused the LED timer. It resumed ten seconds after motion stopped.",
+    summary: "I programmed an Arduino Uno in C++ to respond to a hand approaching the dryer. I first used LEDs to represent the door motor, fan and cleaning light. On the assembled prototype, motion opened the door and the Arduino switched on the fan.",
     sections: [
       {illustration: dryerResearch},
       {illustration: dryerControls},
@@ -718,8 +718,18 @@ function dryerControls() {
       <div>
         <small>02 / Arduino &amp; C++</small>
         <h3>How the sensor controls the dryer</h3>
-        <p>I wired a passive infrared sensor to the Uno and used LEDs on a breadboard to show when my code would switch the door motor, blower and cleaning light on or off.</p>
-        <p>People walking past could set off the sensor. I adjusted its sensitivity until it responded to movement within about a foot.</p>
+        <p>I wired a passive infrared (PIR) sensor to the Uno. At first, someone walking past could trigger the dryer. I measured how close I was when the breadboard LEDs changed, turned the sensor’s sensitivity dial and tried again until it picked up motion within about a foot.</p>
+        <details class="dryer-code">
+          <summary>View Arduino code</summary>
+          <p>When the sensor reads HIGH, I set <code>motionDetected</code> to true. Here’s the motion branch from <code>DESIGNFINALCODE.ino</code>.</p>
+          <pre><code>  if (motionDetected) {
+    // Turn off LEDs
+    FastLED.clear();
+    // Turn on the blower
+    digitalWrite(relayPin, LOW);
+  }</code></pre>
+          <p>LOW switches the blower relay on. Later in the loop, <code>FastLED.show()</code> sends the cleared colors to the strip. This sketch doesn’t include the countdown.</p>
+        </details>
       </div>
       <figure><img src="assets/hand-dryer-sensor-test.png" alt="My test circuit sketch connecting the Uno, breadboard, LEDs and motion sensor."></figure>
     </section>
@@ -728,8 +738,8 @@ function dryerControls() {
         <small>03 / Prototype test</small>
         <h3>What happens if someone comes back?</h3>
         <p>Watch the purple LEDs as a hand approaches. They switch off immediately. I used them to stand in for the proposed UV-C cleaning cycle.</p>
-        <p>I interrupted a ten-minute cycle at 2 minutes 45 seconds. Would the timer remember how much time was left?</p>
-        <p>I tested the control sequence. Measuring drying time and any reduction in contamination would require a finished unit.</p>
+        <p>Getting the lights to come back on was only half the test. I interrupted a ten-minute cycle at 2:45. After ten seconds without motion, the timer should have had 7:15 left.</p>
+        <p>The first run had a timing error. With the Uno connected to my computer, I watched the timer update in the console and timed the cycle independently. After debugging, I saw the countdown resume where it had paused. My report records the retest but doesn’t say what caused the error or which lines I changed.</p>
       </div>
       <figure><video class="vertical" src="assets/hand-dryer-prototype.mp4" controls playsinline preload="metadata" aria-label="Prototype test showing the LEDs switching off as a hand approaches and back on after it leaves"></video></figure>
     </section>
@@ -755,8 +765,20 @@ function dryerTour() {
   tour.innerHTML = `
     <small>07 / Interactive model</small>
     <h3>Try the dryer in 3D</h3>
-    <p>Simulate hands to open the door and start the fan. Remove hands and the fan runs for two more seconds. It stops before the door closes. Only then do the LEDs turn on. When the timer ends, the dryer returns to idle.</p>
-    <p>Return during closing or the LED cycle to reopen the door. Motion turns off the LEDs and pauses the timer until the door closes again.</p>`;
+    <p>I accelerated the sequence for this simulation. The ten seconds without motion in my prototype test take two seconds here. The ten-minute LED cycle takes eight seconds.</p>
+    <figure class="dryer-states">
+      <figcaption>How the simulation responds to motion</figcaption>
+      <ol role="list">
+        <li><strong>Idle</strong>Motion detected</li>
+        <li><strong>Opening</strong>Door opens fully</li>
+        <li><strong>Drying</strong>Hands leave</li>
+        <li><strong>Waiting</strong>Fan runs 2 more seconds<span>Motion → Drying</span></li>
+        <li><strong>Closing</strong>Fan off, door shuts<span>Motion → Opening</span></li>
+        <li><strong>LED timer</strong>8 seconds total → Idle<span>Motion → Pause and reopen</span></li>
+      </ol>
+    </figure>
+    <p>Choose <b>Play demo</b> to open the door and start the fan. Choose <b>Remove hands</b> to start the wait. The fan stops before the door closes. Only then do the LEDs turn on. When the timer ends, the dryer returns to idle.</p>
+    <p>Try <b>Simulate hands</b> during the wait to keep the fan running, or during closing to reopen the door. During the LED cycle, motion turns the lights off, pauses the timer and reopens the door. The countdown resumes once the door closes again.</p>`;
   tour.append(dryerExplorer());
   return tour;
 }
@@ -817,9 +839,9 @@ function dryerStory() {
     <section class="dryer-row reverse">
       <div>
         <small>05 / Mechanical design</small>
-        <h3>Building the functioning prototype</h3>
-        <p>I built the housing in cardboard to see where the sensor, sliding door and drying chamber would fit.</p>
-        <p>The small hood above the door holds the motion sensor. Our design also included a drain for water and removable panels for maintenance.</p>
+        <h3>Building the cardboard prototype</h3>
+        <p>I built the housing in cardboard to see where the sensor, sliding door and drying chamber would fit. The small hood above the door holds the sensor. We also designed removable panels for maintenance.</p>
+        <p>When we pulled the cord by hand, the door jammed against the sides. We shortened it and tried again. This time it slid freely.</p>
       </div>
       <figure><img src="assets/hand-dryer-assembled.webp" alt="Cardboard prototype with a curved silver cover, projecting sensor hood and clear lower door."></figure>
     </section>
@@ -828,7 +850,8 @@ function dryerStory() {
         <small>06 / Inside the housing</small>
         <h3>How the door and fan fit together</h3>
         <p>At the top left, a stepper motor winds the white cord to lift the clear door. In the center, the orange 3D-printed holder supports a hair dryer’s fan and motor and directs air down into the chamber.</p>
-        <p>The Arduino Uno sits on the right wall, above the white breadboard. It coordinates the parts you see here.</p>
+        <p>The Uno sits above the white breadboard on the right wall. On the assembled prototype, I verified that motion triggered the door to open and close and that the Uno switched the blower on and off. We didn’t measure drying time.</p>
+        <p>The 3D model below shows our proposed drain, power hardware and cable routing. The purple LEDs stand in for the proposed UV-C light.</p>
       </div>
       <figure><img src="assets/hand-dryer-internals.webp" alt="Open prototype with the cord drum on the left, orange fan holder in the middle and control boards on the right."></figure>
     </section>`;
