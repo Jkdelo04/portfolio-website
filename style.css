@@ -111,15 +111,29 @@ article small{order:-1;text-align:left}
 .jacket{
   display:block;position:absolute;inset:0 5% 2% 4%;text-align:left;
   border-radius:2.2cqw .8cqw .8cqw 1.2cqw;background:#f3eddc;color:#191a16;
-  box-shadow:0 1px 1px #0005,1px 3px #ded6c5,1px 4px #b8ac9a,2px 6px #efe7d7,2px 8px var(--ink),
-    2px 10px 5px #261d1840,5px 17px 18px -6px #30241445,9px 26px 32px -11px #3f342322;
+  box-shadow:0 1px 2px #26170440;
   overflow:hidden;
 }
-.jacket:after,.liner:after{
-  content:"";position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(90deg,#17130f66,transparent 1.4%,#fff4 2.4%,#0001 4%,#0003 5.5%,#fff3 6.3%,transparent 8%,transparent 99%,#0002),
-    linear-gradient(165deg,#ffffff14,transparent 65%,#0001);
-  box-shadow:inset 0 0 0 1px #291f121c,inset 0 2px 1px #fff5;
+/* The jacket uses 91% of the button width and 98% of its height. */
+.volume:has(.jacket > img){aspect-ratio:10/13}
+.jacket > img{display:block;width:100%;height:100%;object-fit:contain}
+
+/* A narrow spine wraps under the page edges. */
+.volume:before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  left:4%;right:5%;bottom:calc(2% - 2.6cqw);height:6cqw;
+  border-radius:0 0 .8cqw 2.3cqw;
+  background:
+    linear-gradient(90deg,#17130f55,transparent 2%,#17130f26 4%,transparent 9%),
+    linear-gradient(90deg,var(--ink) 3.6%,transparent 4%),
+    linear-gradient(#cbc5b8 63%,#f5f0e3 70%,#ddd6c8 79%,#f5f1e7 90%,#d4cfc4);
+  border-bottom:.55cqw solid var(--ink);
+  box-shadow:0 2px 3px #261d1826,4px 12px 16px -5px #30241438,8px 22px 30px -9px #3f342322;
+}
+.jacket:after{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(90deg,#17130f52,transparent 1.4%,#fff3 2.2%,#17130f22 3.6%,#fff2 4.2%,transparent 5.5%);
+  box-shadow:inset 0 0 0 1px #291f121c;
 }
 .imprint,.jacket small,.jacket b{margin:0 6% 0 10%;display:block}
 .imprint{
@@ -154,7 +168,7 @@ article small{order:-1;text-align:left}
 }
 @media(max-width:740px){
   .shelf .volume:is(:hover,:focus-visible){transform:none}
-  .shelf .jacket{inset-inline:4.5%}
+  .shelf .jacket,.shelf .volume:before{inset-inline:4.5%}
   #projects{padding-bottom:0}
   .shelf-intro{display:block;padding:18px 0 0}
   .shelf-intro p{margin-top:6px}
@@ -174,7 +188,7 @@ article small{order:-1;text-align:left}
 /* Opening and reading */
 html:has(#reader[open]){overflow:hidden}
 #reader{
-  --progress:0;--w:min(41vw,52dvh,465px);--h:calc(var(--w)*1.34);
+  --progress:0;--w:min(41vw,52dvh,465px);--h:calc(var(--w)*1.4);
   position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;
   margin:0;border:0;padding:0;background:transparent;color:inherit;overscroll-behavior:contain;overflow:auto
 }
@@ -184,33 +198,84 @@ html:has(#reader[open]){overflow:hidden}
 .runway{height:145dvh;pointer-events:none}
 .stage{container-type:inline-size;height:100dvh;position:sticky;top:0;perspective:2000px}
 .folio{
-  position:absolute;left:50%;top:50%;width:var(--w);height:var(--h);
+  --edge:color-mix(in srgb,var(--liner),#120e08 28%);
+  --depth:clamp(9px,1.35dvh,12px);
+  --lip:3px;
+  /* Move the entire binding with the expanding page's left edge. */
+  --gutter:50%;
+  position:absolute;left:calc(var(--gutter) * (1 - var(--progress)));top:50%;
+  width:calc(var(--w) + (100% - var(--w))*var(--progress));
+  height:calc(var(--h) + (100dvh - var(--h))*var(--progress));
   translate:0 -50%;transform-style:preserve-3d;
 }
 .hinge,.sheet,.liner{position:absolute;inset:0}
 .hinge{
   container-type:inline-size;transform-style:preserve-3d;transform-origin:left;z-index:2;
   transform:rotateY(-180deg);animation:turn 1.05s .32s cubic-bezier(.6,.05,.19,1) both;
-  translate:calc(-55vw * var(--progress)) 0
+  width:var(--w)
 }
-.hinge .jacket,.liner{inset:0;backface-visibility:hidden}
-.liner{
-  transform:rotateY(180deg);background:linear-gradient(90deg,transparent 80%,#0003),var(--ink);
-  box-shadow:0 4px 0 #eee2cf,0 7px 0 var(--ink),0 26px 60px #17140d66;
+/* Both faces of the turning board and the back board share one outline. */
+.hinge .jacket,.hinge .liner,.folio:before{
+  inset:-4px -5px calc(-1 * var(--lip)) 0;
+  border-radius:0 4px 5px 0;
 }
-.liner:before{
-  content:"";position:absolute;inset:4%;border:1px solid #fff7;
-  background: url(mark.svg) center/16% no-repeat;filter:brightness(0) invert(1);opacity:.7
+.hinge .jacket,.liner{backface-visibility:hidden}
+.hinge .jacket{
+  border-top-left-radius:5px;
+  box-shadow:0 1px var(--edge),0 2px 2px #170e0738;
+}
+.folio:before,.liner{
+  box-shadow:inset 0 1px 1px #fff4,
+    0 var(--depth) var(--liner),0 calc(var(--depth) + 2px) var(--edge),
+    0 calc(var(--depth) + 4px) 5px #130e0844,0 24px 36px #120e0866;
+}
+.folio:before,.folio:after{
+  content:"";position:absolute;pointer-events:none;opacity:calc(1 - var(--progress)*3);
+}
+.folio:before{
+  right:calc(-5px * max(0, 1 - var(--progress)*3));
+  background:var(--liner);border-radius:5px 4px 5px 8px;
+}
+/* Keep the binding on the page block as the front board swings away. */
+.folio:after{
+  z-index:1;inset:-4px auto calc(-1 * (var(--depth) + var(--lip))) 0;
+  width:var(--depth);border-radius:5px 0 0 8px;
+  background:linear-gradient(90deg,#0003,transparent 45%,#fff1 65%,transparent),var(--liner);
+}
+.hinge .liner{
+  opacity:calc((1 - var(--progress))*5);
+  transform:rotateY(180deg);
+  border-radius:4px 0 0 5px;
+  background:var(--liner);
+}
+.liner svg{
+  position:absolute;left:49%;top:50%;translate:-50% -50%;width:72%;height:auto;
+  fill:none;color:#ffe7c8;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;
+}
+.liner svg:has(.liner-art[href="#airflow"]){left:50%;width:100%}
+.liner:after{
+  content:"";position:absolute;inset:0 0 calc(-1 * var(--depth));
+  background:linear-gradient(to left,#100b0744,transparent 8%),linear-gradient(115deg,#fff1,transparent 60%,#0001);
 }
 .sheet{
   pointer-events:auto;display:flex;align-items:center;justify-content:center;flex-direction:column;
-  left:calc(-50cqw * var(--progress));top:calc((var(--h) - 100dvh)*.5*var(--progress));
-  width:calc(var(--w) + (100cqw - var(--w))*var(--progress));
-  height:calc(var(--h) + (100dvh - var(--h))*var(--progress));
-  background:var(--paper);box-shadow:0 3px #d7cdbb,0 5px #fff9ec,0 8px var(--ink),0 20px 55px #24190e55;
+  background:var(--paper);
   animation:fade .25s;
 }
-.sheet:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#38271036,transparent 8%);opacity:calc(1 - var(--progress))}
+.sheet:before,.sheet:after{
+  content:"";position:absolute;pointer-events:none;opacity:calc(1 - var(--progress));
+}
+.sheet:before{
+  inset:0;
+  background:linear-gradient(90deg,#291c1070,#4e3e2922 4%,transparent 11%,#fff3 17%,transparent 34%,transparent 94%,#593e1712);
+  box-shadow:1px 1px #b7ae9d,2px 3px #e2dccc;
+}
+.sheet:after{
+  top:100%;left:0;right:calc(-2px * (1 - var(--progress)));height:calc((var(--depth) + 1px) * (1 - var(--progress)));border-radius:0 0 2px 3px;
+  background:linear-gradient(90deg,#24190266,transparent 12%,#fff3 28%,transparent 80%,#4d382619),
+    repeating-linear-gradient(0deg,#e3dbcb,#f6f0e4 1px,#c0b8a9 2px,#ebe4d7 3px);
+  box-shadow:inset 0 1px 2px #24160226,0 1px 1px #130e0933;
+}
 .sheet small,.sheet h2{translate:0 calc(30dvh * var(--progress))}
 .sheet small{font:600 12px Inter;text-transform:uppercase;letter-spacing:.12em;color:#55514c}
 .sheet h2{
@@ -219,7 +284,7 @@ html:has(#reader[open]){overflow:hidden}
 }
 .continue{position:absolute;bottom:10%;opacity:calc(1 - var(--progress)*3);padding:12px}
 .sheet:has(.opening:not([hidden])){
-  padding:16px max(20px,7%);gap:12px;text-align:center;
+  padding:16px max(20px,calc(var(--w) * .07));gap:12px;text-align:center;
   small,h2{translate:none;margin:0;max-width:100%}
   small{line-height:1.4;text-wrap:balance}
   .continue{position:relative;bottom:auto;opacity:1;padding:10px}
@@ -233,10 +298,10 @@ html:has(#reader[open]){overflow:hidden}
 .opening button:focus-visible,.inspection:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
 #reader:has(.opening:not([hidden])){
   --w:min(42vw, max(350px,52dvh),465px);
-  --h:max(460px,calc(var(--w)*1.34))
+  --h:max(460px,calc(var(--w)*1.4))
 }
 @media(max-width:740px){
-  #reader:has(.opening:not([hidden])){--w:min(92vw,390px);--h:max(454px,calc(var(--w)*1.34))}
+  #reader:has(.opening:not([hidden])){--w:min(92vw,390px);--h:calc(var(--w)*1.4)}
 }
 @media(max-height:600px){
   #reader:has(.opening:not([hidden])){
@@ -732,8 +797,8 @@ html:has(#reader[open]){overflow:hidden}
 @keyframes turn{from{transform:rotateY(0)}to{transform:rotateY(-180deg)}}
 @media(max-width:740px){
   #reader{--w:min(80vw,49dvh)}
-  .folio{left:calc(50% - var(--w)/2)}
-  .sheet{left:calc((var(--w) - 100cqw)*.5*var(--progress))}
+  .folio{--gutter:calc(50% - var(--w)/2)}
+
   .hinge{animation-name:mobile-turn;opacity:0}
   .exit{font-size:13px;top:12px;padding:10px 14px}
   @keyframes mobile-turn{0%{transform:rotateY(0);opacity:1}70%{opacity:1}100%{transform:rotateY(-130deg);opacity:0}}

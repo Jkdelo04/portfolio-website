@@ -9,6 +9,7 @@ const stories = [
   },
   {
     title: "Aerospace", slug: "aerospace", subtitle: "Satellite Manufacturing Analytics",
+    cover: "assets/vintage-aerospace.webp", linerColor: "#033385", linerArt: "orbit",
     summary: "As a software engineering intern at ExoTerra, I wrote PostgreSQL queries and built Grafana dashboards that manufacturing teams use daily to trace delays. Our four-person team connected the ordering and production systems.",
     sections: [
       {
@@ -76,6 +77,7 @@ const stories = [
   },
   {
     slug: "noras-games",
+    cover: "assets/vintage-noras-games.webp", linerColor: "#131313", linerArt: "deal",
     title: "Nora’s Games", subtitle: "Real-Time Multiplayer Platform",
     description: "My partner and I live 2,000 miles apart. Nerts is one of our favorite card games, so I built Nora’s Games to give us a place to play together online.",
     summary: "I built this multiplayer Nerts game on my own with MongoDB, Express, React and Node.js (MERN) and deployed it on Render.",
@@ -85,6 +87,7 @@ const stories = [
   },
   {
     slug: "hand-dryer",
+    cover: "assets/vintage-hand-dryer.webp", linerColor: "#fbbb02", linerArt: "airflow",
     title: "Hand Dryer", subtitle: "Embedded Controls · Arduino & C++",
     summary: "I programmed an Arduino Uno in C++ to respond to a hand approaching the dryer. I first used LEDs to represent the door motor, fan and cleaning light. On the assembled prototype, motion opened the door and the Arduino switched on the fan.",
     sections: [
@@ -117,28 +120,44 @@ function registerBooks(items, type) {
     cover.className = "jacket";
     cover.dataset.design = i % colors.length;
     cover.style.setProperty("--ink", colors[i % colors.length]);
-    cover.innerHTML = '<span class="imprint"><img src="mark.svg" alt="">Julia DeLorenzo <em></em></span><b></b><small></small><span class="pattern"></span>';
-    cover.querySelector("b").textContent = item.title;
-    cover.querySelector("b").style.fontSize = Math.max(5, Math.min(15, 143 / item.title.length)) + "cqw";
-    cover.querySelector("small").textContent = (item.subtitle || "Selected project").replace(" · ", "\n");
-    const art = cover.querySelector(".pattern");
-    if (item.image) {
-      const photo = new Image();
-      photo.alt = "";
-      photo.src = item.image;
-      art.append(photo);
+    card.style.setProperty("--ink", colors[i % colors.length]);
+    if (item.cover) {
+      const artwork = new Image();
+      artwork.alt = "";
+      artwork.onerror = () => {
+        drawFallback(cover, item);
+        arrangeShelf();
+      };
+      artwork.src = item.cover;
+      cover.append(artwork);
     } else {
-      for (let n=0; n<16; n++) {
-        const line = document.createElement("i");
-        line.style.setProperty("--n", n);
-        art.append(line);
-      }
+      drawFallback(cover, item);
     }
     card.append(cover);
     library.set(key, {item, card, cover});
     card.onclick = () => openFromPage(key, card);
     return card;
   });
+}
+
+function drawFallback(cover, item) {
+  cover.innerHTML = '<span class="imprint"><img src="mark.svg" alt="">Julia DeLorenzo <em></em></span><b></b><small></small><span class="pattern"></span>';
+  cover.querySelector("b").textContent = item.title;
+  cover.querySelector("b").style.fontSize = Math.max(5, Math.min(15, 143 / item.title.length)) + "cqw";
+  cover.querySelector("small").textContent = (item.subtitle || "Selected project").replace(" · ", "\n");
+  const art = cover.querySelector(".pattern");
+  if (item.image) {
+    const photo = new Image();
+    photo.alt = "";
+    photo.src = item.image;
+    art.append(photo);
+  } else {
+    for (let n=0; n<16; n++) {
+      const line = document.createElement("i");
+      line.style.setProperty("--n", n);
+      art.append(line);
+    }
+  }
 }
 
 function appendText(parent, tag, value) {
@@ -1395,7 +1414,12 @@ function openBook(key, trigger) {
   if (item.url) appendProjectLink(item.summary ? opening : copy, item);
   hinge.querySelector(".jacket")?.remove();
   hinge.prepend(cover.cloneNode(true));
-  reader.style.setProperty("--ink",cover.style.getPropertyValue("--ink"));
+  const ink = cover.style.getPropertyValue("--ink");
+  reader.style.setProperty("--ink", ink);
+  reader.style.setProperty("--liner", item.linerColor || ink);
+  const art = hinge.querySelector(".liner-art");
+  if (item.linerArt) art.setAttribute("href", "#" + item.linerArt);
+  else art.removeAttribute("href");
   reader.querySelector("h2").textContent = item.title;
   reader.querySelector(".sheet small").textContent = item.subtitle || "Selected project";
   document.title = item.title + " — Julia DeLorenzo";
@@ -1524,7 +1548,8 @@ function arrangeShelf() {
   const focused = shelf.contains(document.activeElement) ? document.activeElement : null;
   shelf.prepend(...featured.map(slug => library.get("story/" + slug).card));
   Array.from(shelf.children).forEach((card, index) => {
-    card.querySelector(".imprint em").textContent = String(index + 1).padStart(2, "0");
+    const number = card.querySelector(".imprint em");
+    if (number) number.textContent = String(index + 1).padStart(2, "0");
   });
   if (focused) (currentBook || focused).focus({preventScroll:true});
   if (phoneShelf.matches) revealCover(currentBook || shelf.firstElementChild);
