@@ -16,7 +16,7 @@ Open [Hand Dryer](https://jkdelo04.github.io/portfolio-website/#story/hand-dryer
 
 ## How I built it
 
-The site runs on HTML, CSS, and vanilla JavaScript. CSS draws the book covers and animates the bindings. For the satellite illustration, I rendered the frames in Blender and combined them into a single WebP image. The browser loads it when you open the story and selects a frame as you scroll. Readers who prefer reduced motion see the fully separated components.
+The site runs on HTML, CSS, and vanilla JavaScript. CSS draws the book covers and animates the bindings. I rendered the satellite body, a panel frame and individual solar cells in Blender as a single WebP image. The browser loads it when you open the story. As you scroll, the body fades away and the cells lift off the four frames. Readers who prefer reduced motion see the separated panels.
 
 The dryer uses a local Three.js bundle that loads when you open the story. Its accelerated simulation illustrates the control logic. The power hardware and cable routing are conceptual, and the model does not establish drying or cleaning performance.
 

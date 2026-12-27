@@ -23,9 +23,26 @@ const stories = [
       },
       { illustration: satelliteBreakdown },
       {
+        heading: "Could we measure idle time?",
+        text: "One request sounded simple. How much time did people spend idle? A run could stay active while someone worked or because they forgot to pause it. Both looked the same in the data."
+      },
+      {
+        text: "I read the API documentation, talked with the company’s software administrators and tested features in a sandbox. Before we promised a chart, I checked whether the API returned the records we’d need to build it."
+      },
+      {
+        text: "We showed how long each run lasted, how much time it spent paused and who last signed off before a pause. If the same name kept coming up, a manager could ask what kept getting in the way. Maybe a part hadn’t arrived, or another team needed the same workstation."
+      },
+      {
         heading: "When did the wait actually start?",
         text: "For this example, I measure the wait from the pause on the Cells step. The earlier frame approval tells me when the frame passed inspection, but it doesn’t tell me when work stopped. I check for a restart on the same step before treating the wait as complete.",
         illustration: recordTrace
+      },
+      {
+        heading: "How we checked the numbers",
+        text: "We tested features in small batches in the sandbox and checked what came through to the dashboard. Our data freshness page showed when we last collected records and when the reporting copy last updated."
+      },
+      {
+        text: "A run could show up as paused before we had its pause history. Our tests checked that the wait stayed unknown in that case. Showing zero minutes would make a missing timestamp look like no wait at all."
       },
       {
         heading: "Which panels are waiting?",
@@ -41,8 +58,11 @@ const stories = [
         text: "The timestamps show a pattern, but only the conversation reveals the cause. AJ explains that two teams share one inspection station. Together, AJ and the manager work out a schedule so each team knows when it can use the station."
       },
       {
-        heading: "What I took away",
-        text: "I learned to check what a production record could actually prove. A sign-off tells me who approved a step. It gives me someone to ask about a delay, but it can’t tell me who caused it."
+        heading: "What this taught me",
+        text: "Building the dashboard taught me to recognize the limits of the data I’m working with. The timestamps show where production slowed down. To understand what caused the delay, the manager needs to talk to the team."
+      },
+      {
+        text: "Now, when I start a project, I research what’s possible and what might get in the way. I check how the data was collected, whether I can trust it and how it helps me solve the problem."
       }
     ]
   },
@@ -100,7 +120,7 @@ function registerBooks(items, type) {
     cover.innerHTML = '<span class="imprint"><img src="mark.svg" alt="">Julia DeLorenzo <em></em></span><b></b><small></small><span class="pattern"></span>';
     cover.querySelector("b").textContent = item.title;
     cover.querySelector("b").style.fontSize = Math.max(5, Math.min(15, 143 / item.title.length)) + "cqw";
-    cover.querySelector("small").textContent = item.subtitle || "Selected project";
+    cover.querySelector("small").textContent = (item.subtitle || "Selected project").replace(" · ", "\n");
     const art = cover.querySelector(".pattern");
     if (item.image) {
       const photo = new Image();
@@ -133,7 +153,7 @@ function satelliteBreakdown() {
   scene.className = "satellite-scene";
   scene.innerHTML = `
     <figure>
-      <canvas width="840" height="600" role="img" aria-label="Illustrative satellite with two solar wings. The cells separate from their frames as the housing opens to reveal stacked boards and connectors."></canvas>
+      <canvas width="1680" height="1200" role="img" aria-label="The satellite body fades away. Its two solar wings separate into four panels, with solar cells lifting away from each frame."></canvas>
       <figcaption>
         <div>
           <small>01 &nbsp; / &nbsp; A fictional build</small>
@@ -163,6 +183,75 @@ function satelliteBreakdown() {
   const ctx = scene.querySelector("canvas").getContext("2d");
   const frames = new Image();
   const clamp = value => Math.max(0, Math.min(1, value));
+  function ease(value) {
+    const t = clamp(value);
+    return t * t * (3 - 2 * t);
+  }
+  // The Blender sheet stores the body, one frame and twelve individual cells at 4x.
+  function drawPanels(progress) {
+    const fade = ease(progress / .24);
+    const rows = ease((progress - .24) / .3);
+    const spread = ease((progress - .24) / .48);
+    const lift = ease((progress - .42) / .42);
+    const scale = 1 + .61 * spread;
+    ctx.setTransform(2, 0, 0, 2, 0, 0);
+    ctx.clearRect(0, 0, 840, 600);
+    ctx.imageSmoothingQuality = "high";
+    function part(x, y, width, height, dx, dy) {
+      ctx.drawImage(frames, x * 4, y * 4, width * 4, height * 4, dx, dy, width, height);
+    }
+    if (fade < 1) {
+      ctx.globalAlpha = 1 - fade;
+      part(280, 0, 280, 600, 280, 0);
+      ctx.globalAlpha = 1;
+    }
+
+    // Project the physical spacing along the camera's two screen axes.
+    for (const [position, column] of [[-3.91, -1], [-2.36, 1], [2.36, -1], [3.91, 1]]) {
+      const x = 420 + position * 78.51;
+      const y = 300 + position * 11.22;
+      const targetX = 420 + column * 141 + 14 * lift;
+      const targetY = (position < 0 ? 151 : 449) - 14 * lift;
+      ctx.save();
+      ctx.translate(x + (targetX - x) * spread, y + (targetY - y) * rows);
+      ctx.scale(scale, scale);
+      part(120, 184, 154, 168, -77, -84);
+      // Clip the cells' cast shadows to the tilted backing plate.
+      if (lift > 0) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(-60, -62);
+        ctx.lineTo(55, -46);
+        ctx.lineTo(55, 67);
+        ctx.lineTo(-60, 51);
+        ctx.clip();
+        ctx.fillStyle = "rgba(9, 22, 43, .42)";
+        ctx.filter = `blur(${2 + 8 * lift}px)`;
+        ctx.beginPath();
+        for (let col = 0; col < 3; col++) {
+          for (let row = 0; row < 4; row++) {
+            const [x, y] = cellPosition(col, row);
+            ctx.rect(x - 16 + lift * 8, y - 11 + lift * 5, 33, 24);
+          }
+        }
+        ctx.fill();
+        ctx.restore();
+      }
+      function cellPosition(col, row) {
+        return [
+          (col - 1) * (35.8 + 7 * lift) - 3.14 - 18 * lift,
+          (row - 1.5) * (26.17 + 6 * lift) + (col - 1) * 5.12 + 4.04 + 19 * lift
+        ];
+      }
+      for (let col = 0; col < 3; col++) {
+        for (let row = 0; row < 4; row++) {
+          const [dx, dy] = cellPosition(col, row);
+          part(586 + col * 64, 180 + row * 64, 48, 40, dx - 24, dy - 20);
+        }
+      }
+      ctx.restore();
+    }
+  }
   let last = -1;
   scene.scrub = () => {
     const bounds = scene.getBoundingClientRect();
@@ -173,15 +262,14 @@ function satelliteBreakdown() {
     const progress = pinned ? clamp(offset / distance) : 1;
     // Slide into the left column on approach, before the first parts separate.
     const arrival = clamp(1 + offset / (reader.clientHeight * .44));
-    figure.style.setProperty("--arrival", arrival * arrival * (3 - 2 * arrival));
+    figure.style.setProperty("--arrival", ease(arrival));
     // Let the final explanation travel up with the article after a short hold.
     const stage = progress < .42 ? 0 : progress < .84 ? 1 : 2;
     captions.forEach((caption, i) => caption.classList.toggle("current", stage === i));
-    const index = Math.round(79 * progress);
-    if (!frames.naturalWidth || index === last) return;
-    last = index;
-    ctx.clearRect(0, 0, 840, 600);
-    ctx.drawImage(frames, index % 8 * 840, Math.floor(index / 8) * 600, 840, 600, 0, 0, 840, 600);
+    const pose = Math.min(progress, .84);
+    if (!frames.naturalWidth || pose === last) return;
+    last = pose;
+    drawPanels(pose);
   };
   frames.onload = scene.scrub;
   frames.src = "assets/satellite.webp";
@@ -222,6 +310,27 @@ function recordTrace() {
     appendText(row, "strong", label);
     appendText(row, "span", detail);
   }
+  const details = appendText(figure, "details", "");
+  appendText(details, "summary", "View example SQL query");
+  appendText(details, "div", "Fictional PostgreSQL example for Panel C. With no restart recorded for Cells, COALESCE uses the snapshot time to calculate the wait so far.");
+  const code = appendText(details, "pre", "");
+  appendText(code, "code", `WITH cells AS (
+  SELECT
+    TIME '${time(frame)}' AS frame_approved,
+    TIME '${time(start)}' AS paused,
+    NULL::time AS restarted,
+    TIME '${time(snapshot)}' AS snapshot
+)
+SELECT
+  EXTRACT(EPOCH FROM
+    (snapshot - frame_approved)
+  ) / 60 AS since_approval_min,
+  EXTRACT(EPOCH FROM
+    (COALESCE(restarted,
+              snapshot) - paused)
+  ) / 60 AS minutes_waiting
+FROM cells;`);
+  appendText(details, "div", `Result: ${snapshot - frame} minutes since approval, ${snapshot - start} minutes waiting. The first ${start - frame} minutes came before the pause.`);
   return figure;
 }
 
@@ -564,19 +673,43 @@ function noraStory() {
     appendText(copy, "p", text);
     section.append(copy, media);
     story.append(section);
+    return copy;
   }
   row("01 / Gameplay", "Two players, no turns",
     "We race to empty our Nerts piles, building up shared piles from ace to king. I drew the pixel art so we could tell our decks apart. Watch us play twos on each other’s aces, then follow the blue stack onto the red nine.", noraStack());
-  row("02 / Multiplayer", "Can I play on Nora’s ace?",
-    "Yes. Either of us can build on any shared pile. The next card has to match the suit and go up one rank. If another move saves first in MongoDB, my server checks the latest board again before accepting mine.", noraMove());
+  const moves = row("02 / Multiplayer", "Can I play on Nora’s ace?",
+    "Yes, if I have the two of the same suit. But we each have our own deck. What if we both try to put our ace of hearts in the same empty spot?", noraMove());
+  appendText(moves, "p", "The server uses my account ID to find my seat and checks that my ace is on top. It can only save my move if the board version in MongoDB still matches the one it read. If Nora’s move gets there first, the server reloads the board, sees the spot is taken and leaves my ace in place.");
+  const race = document.createElement("details");
+  appendText(race, "summary", "See the test and server logic");
+  appendText(race, "p", "An automated test sends both moves at once. Either player can win the race. The test reads the saved board to check that only one pile opened and the other player still has an ace on top.");
+  appendText(race, "small", "Server pseudocode");
+  const example = appendText(race, "pre", "");
+  appendText(example, "code", `for each attempt:
+  board = loadMatch()
+  if !legal(board, move):
+    return conflict
+  if saveIfVersionMatches(
+    board.version, move
+  ):
+    return success
+return conflict`);
+  moves.append(race);
+  const board = document.createElement("div");
+  board.className = "nora-board";
+  board.innerHTML = `<div><h3>Can I peek at Nora’s cards?</h3><p>The server checks that I’m in the match and builds a view for my seat. For Nora’s draw pile, it sends only the number of cards left. For her Nerts pile, I also get the face-up card. The cards underneath never reach my browser.</p></div>
+    <div><h3>What if I lose Wi-Fi?</h3><p>React retries automatically after a dropped connection. Reconnecting or refreshing loads my latest view of the saved board. If the server stops hearing from me for 30 seconds, it pauses play and gives me up to two minutes to rejoin. If time runs out, neither of us wins.</p></div>`;
+  moves.parentElement.append(board);
   row("03 / Friends", "From username to game night",
     "I built a way to find friends by username and exchange requests. Once Nora accepts mine, I can invite her to a private match.", noraFriends());
-  row("04 / Leaderboard", "Who’s ahead?",
-    "I rank players by wins in completed matches. Games played and win rate give those totals context. In this example, Nora won 15 of her 20 games.", noraLeaderboard());
-  row("05 / Deployment", "One address for the whole game",
-    "I deployed the game on Render’s free tier. Render builds the React app, then starts a Node.js service. Express serves the game and its API from the same domain, with MongoDB storing match data.", noraDeployment());
+  const rankings = row("04 / Leaderboard", "Why was I still at zero?",
+    "After my first live Quick Match, I had a final score, but my profile and the leaderboard still showed zero games played. The server saved the result but skipped the player totals both screens use.", noraLeaderboard());
+  appendText(rankings, "p", "Now one MongoDB transaction saves the result and updates both players’ totals together. Marking the match as counted keeps a retry from adding a second win. In this example, Nora won 15 of her 20 games.");
+  const hosting = row("05 / Deployment", "One address for the whole game",
+    "I deployed the game on Render’s free tier. Render builds the React app and starts one Node.js service. Express serves the app and its API from the same domain. MongoDB stores the matches separately.", noraDeployment());
+  appendText(hosting, "p", "The build succeeded, but the server wouldn’t start. The logs showed Render was looking in the wrong folder. Switching the start command to npm start pointed it to the right file. I also had to configure the database connection on Render.");
   const notes = document.createElement("footer");
-  notes.innerHTML = `<div><h3>Learning with Codex</h3><p>I learned the stack on my own first. Later, I asked Codex for options, traced each change through the app and tested it before deciding what to keep.</p></div>
+  notes.innerHTML = `<div><h3>Development workflow</h3><p>I learned the stack on my own first. When I spotted the missing stats, I shared screenshots with Codex to help debug it. Codex implemented the fix. I reviewed the code and made small edits before pushing. One test forces a save to fail and checks that the match and player totals roll back together.</p></div>
     <div><h3>What’s next</h3><p>I’m revisiting sign-in, the first feature I built. I want to add passkeys, multi-factor authentication, account recovery for lost devices and, of course, more games we love for us to play.</p></div>`;
   story.append(notes);
   return story;
@@ -594,7 +727,7 @@ function noraMove() {
   const frames = [
     ["Nora starts a pile", "Nora plays the ace of diamonds. I have the two of diamonds ready to play on it."],
     ["Checking my move…", "My React client sends the move. The server checks that the ace is still on top and that my two is the next diamond."],
-    ["✓ Move accepted", "The server saves my move. Both screens now show the two of diamonds on Nora’s ace. Each player gets their own action number and only the counts for face-down piles."]
+    ["✓ Move accepted", "The server saves my move and sends each of us an updated view. We both see my two of diamonds on Nora’s ace."]
   ];
   const [back, next] = demo.querySelectorAll("button");
   const caption = demo.querySelector("figcaption");
