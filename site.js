@@ -58,38 +58,8 @@ const stories = [
     slug: "noras-games",
     title: "Nora’s Games", subtitle: "Real-Time Multiplayer Platform",
     description: "My partner and I live 2,000 miles apart. Nerts is one of our favorite card games, so I built Nora’s Games to give us a place to play together online.",
-    summary: "I built this multiplayer Nerts game independently with the MERN stack (MongoDB, Express, React and Node.js) and deployed it on Render.",
-    sections: [
-      {
-        heading: "Two players, no turns",
-        text: "We race to empty our Nerts piles by playing cards onto shared piles called foundations. I drew the pixel-art faces and backs so we could tell our decks apart.",
-        demoLabel: "Walk through a move",
-        illustration: noraStack
-      },
-      {
-        heading: "Finding friends",
-        text: "I built a Friends page where players can search by username, send requests, and accept incoming requests. Once connected, players can invite each other to a private Nerts match.",
-        illustration: noraFriends
-      },
-      {
-        heading: "Tracking wins on the leaderboard",
-        text: "The leaderboard ranks players by wins from completed matches. It also shows games played and win rate, so players can compare results across different numbers of matches.",
-        illustration: noraLeaderboard
-      },
-      {
-        heading: "Getting the game online",
-        text: "Render’s free tier let me put the game online and learn what it takes to make a site available outside my own computer.",
-        illustration: noraDeployment
-      },
-      {
-        heading: "Learning to develop with Codex",
-        text: "I learned the stack on my own first. Later, I asked Codex for options, traced each proposed change through the app and tested it before deciding what to keep."
-      },
-      {
-        heading: "What I want to build next",
-        text: "I want to add more games my partner and I enjoy and keep using the site as a place to try what I’m learning. Sign-in was the first feature I built, and I want to revisit it by learning how to add multi-factor authentication or offer passkeys. I’m also interested in how players would recover access if they lost a device."
-      }
-    ],
+    summary: "I built this multiplayer Nerts game on my own with MongoDB, Express, React and Node.js (MERN) and deployed it on Render.",
+    sections: [{illustration: noraStory}],
     url: "https://noras-games.com",
     linkLabel: "Play live ↗"
   },
@@ -100,8 +70,8 @@ const stories = [
     sections: [
       {illustration: dryerResearch},
       {illustration: dryerControls},
-      {illustration: dryerTour, demoLabel: "Try the 3D dryer"},
-      {illustration: dryerStory}
+      {illustration: dryerStory},
+      {illustration: dryerTour, demoLabel: "Try the 3D dryer"}
     ]
   }
 ];
@@ -583,15 +553,83 @@ function productionHistory() {
   return demo;
 }
 
+function noraStory() {
+  const story = document.createElement("div");
+  story.className = "nora-story";
+  function row(label, heading, text, media) {
+    const section = document.createElement("section");
+    const copy = document.createElement("div");
+    appendText(copy, "small", label);
+    appendText(copy, "h3", heading);
+    appendText(copy, "p", text);
+    section.append(copy, media);
+    story.append(section);
+  }
+  row("01 / Gameplay", "Two players, no turns",
+    "We race to empty our Nerts piles, building up shared piles from ace to king. I drew the pixel art so we could tell our decks apart. Watch us play twos on each other’s aces, then follow the blue stack onto the red nine.", noraStack());
+  row("02 / Multiplayer", "Can I play on Nora’s ace?",
+    "Yes. Either of us can build on any shared pile. The next card has to match the suit and go up one rank. If another move saves first in MongoDB, my server checks the latest board again before accepting mine.", noraMove());
+  row("03 / Friends", "From username to game night",
+    "I built a way to find friends by username and exchange requests. Once Nora accepts mine, I can invite her to a private match.", noraFriends());
+  row("04 / Leaderboard", "Who’s ahead?",
+    "I rank players by wins in completed matches. Games played and win rate give those totals context. In this example, Nora won 15 of her 20 games.", noraLeaderboard());
+  row("05 / Deployment", "One address for the whole game",
+    "I deployed the game on Render’s free tier. Render builds the React app, then starts a Node.js service. Express serves the game and its API from the same domain, with MongoDB storing match data.", noraDeployment());
+  const notes = document.createElement("footer");
+  notes.innerHTML = `<div><h3>Learning with Codex</h3><p>I learned the stack on my own first. Later, I asked Codex for options, traced each change through the app and tested it before deciding what to keep.</p></div>
+    <div><h3>What’s next</h3><p>I’m revisiting sign-in, the first feature I built. I want to add passkeys, multi-factor authentication, account recovery for lost devices and, of course, more games we love for us to play.</p></div>`;
+  story.append(notes);
+  return story;
+}
+
+function noraMove() {
+  const demo = document.createElement("figure");
+  demo.className = "nora-move";
+  demo.innerHTML = `<div class="nora-table" aria-hidden="true">
+    <div>Nora<span></span></div><div>Shared<span></span></div><div>Julia<span></span></div>
+      <b class="nora-ace">A♦</b><b class="nora-two">2♦</b>
+    </div>
+    <figcaption aria-live="polite"></figcaption>
+    <div class="nora-actions"><button>← Back</button><small></small><button>Next →</button></div>`;
+  const frames = [
+    ["Nora starts a pile", "Nora plays the ace of diamonds. I have the two of diamonds ready to play on it."],
+    ["Checking my move…", "My React client sends the move. The server checks that the ace is still on top and that my two is the next diamond."],
+    ["✓ Move accepted", "The server saves my move. Both screens now show the two of diamonds on Nora’s ace. Each player gets their own action number and only the counts for face-down piles."]
+  ];
+  const [back, next] = demo.querySelectorAll("button");
+  const caption = demo.querySelector("figcaption");
+  const descriptions = frames.map(([title, text]) => {
+    const description = appendText(caption, "div", "");
+    appendText(description, "strong", title);
+    description.append(text);
+    return description;
+  });
+  let index = 0;
+  function show(i) {
+    index = i;
+    demo.dataset.frame = i;
+    descriptions.forEach((description, j) => {
+      description.style.visibility = i === j ? "visible" : "hidden";
+    });
+    demo.querySelector("small").textContent = (i+1) + " / " + frames.length;
+    back.disabled = !i;
+    next.textContent = ["Play 2♦", "See result", "Replay ↻"][i];
+  }
+  back.onclick = () => show(index-1);
+  next.onclick = () => show((index+1) % frames.length);
+  show(0);
+  return demo;
+}
+
 function noraStack() {
   const diagram = document.createElement("figure");
   diagram.className = "nora-panel nora-stack";
-  appendText(diagram, "figcaption", "Sample quick game · Watch the blue work piles");
+
   const replay = document.createElement("video");
-  replay.src = "assets/nerts-quick.mp4?v=results";
+  replay.src = "assets/nerts-quick.mp4?v=shared";
   replay.poster = "assets/nerts-board.png";
   replay.muted = replay.loop = replay.controls = replay.playsInline = true;
-  replay.setAttribute("aria-label", "Sample Nerts replay. Both players fill open work piles from their Nerts piles. Nora plays a red five on a black six. Julia moves a stack of eight, seven and six onto a red nine. Nora empties her pile and wins 14 to 12.");
+  replay.setAttribute("aria-label", "Sample Nerts replay. Julia and Nora play twos on each other’s aces. Both players fill open work piles from their Nerts piles. Nora plays a red five on a black six. Julia moves a stack of eight, seven and six onto a red nine. Nora empties her pile and wins 14 to 12.");
   diagram.append(replay);
   if (!reduced.matches) {
     const start = new IntersectionObserver(([entry]) => {
@@ -601,21 +639,6 @@ function noraStack() {
     }, {threshold:0.5});
     start.observe(replay);
     reader.addEventListener("close", () => start.disconnect(), {once:true});
-  }
-  const fullSize = appendText(diagram, "a", "Open full-size starting board ↗");
-  fullSize.href = replay.poster;
-  fullSize.target = "_blank";
-  fullSize.rel = "noopener";
-  const steps = appendText(diagram, "ol", "");
-  const moves = [
-    ["1. We play at once", "Nora moves the ace of diamonds to an empty foundation as I draw three cards from my blue deck. Each React client sends its own action."],
-    ["2. The server checks", "The server checks that the ace can start a pile and that I’m drawing from my own deck. If my draw saves first in MongoDB, the server rechecks Nora’s move against the updated board."],
-    ["3. Both boards update", "We both see the ace in the middle and the top card I drew. Each browser gets its own update with that player’s last action number. For each face-down deck, the server sends only a count."]
-  ];
-  for (const [label, detail] of moves) {
-    const layer = appendText(steps, "li", "");
-    appendText(layer, "strong", label);
-    appendText(layer, "span", detail);
   }
   return diagram;
 }
@@ -639,7 +662,7 @@ function noraLeaderboard() {
 function noraSocial(title, view, alt) {
   const demo = document.createElement("figure");
   demo.className = "nora-panel nora-social";
-  const screenshot = "assets/noras-social-demo.png";
+  const screenshot = "assets/noras-social-demo.png?v=cream";
   appendText(demo, "figcaption", title);
   const crop = appendText(demo, "div", "");
   crop.className = "nora-capture nora-capture-" + view;
@@ -665,39 +688,13 @@ function noraSocial(title, view, alt) {
 
 function noraDeployment() {
   const diagram = document.createElement("figure");
-  diagram.className = "nora-panel nora-deployment";
-  appendText(diagram, "figcaption", "From source code to a live game");
-  const route = appendText(diagram, "div", "");
-  route.className = "nora-deploy-route";
-  const rail = appendText(route, "div", "");
-  rail.className = "nora-deploy-rail";
-  rail.setAttribute("aria-hidden", "true");
-  const packet = appendText(rail, "i", "");
-  const steps = appendText(route, "ol", "");
-  for (const [icon, label, text] of [
-    ["</>", "Build React", "Render installs dependencies and builds the production frontend."],
-    ["▤", "Start Node.js", "One Render service starts Express and connects to MongoDB."],
-    ["↗", "Open noras-games.com", "Express serves the React app and API from the same domain. Players can open the site and start a match."]
-  ]) {
-    const step = appendText(steps, "li", "");
-    const badge = appendText(step, "span", icon);
-    badge.className = "nora-deploy-icon";
-    badge.setAttribute("aria-hidden", "true");
-    const copy = appendText(step, "div", "");
-    appendText(copy, "strong", label);
-    appendText(copy, "span", text);
-  }
-  const stations = [...steps.children];
-  diagram.scrub = () => {
-    const bounds = rail.getBoundingClientRect();
-    const progress = Math.min(1, Math.max(0, (reader.clientHeight * .59 - bounds.top) / bounds.height));
-    rail.style.setProperty("--traveled", progress * 100 + "%");
-    packet.style.top = progress * 100 + "%";
-    for (const station of stations) {
-      const {top, height} = station.getBoundingClientRect();
-      station.classList.toggle("reached", top + height / 2 <= reader.clientHeight * .59);
-    }
-  };
+  diagram.className = "nora-host";
+  diagram.innerHTML = `<figcaption>noras-games.com</figcaption>
+    <div><strong>React</strong>Player’s browser</div>
+    <span aria-hidden="true">↕</span>
+    <div><strong>Node.js + Express</strong>Game server on Render</div>
+    <span aria-hidden="true">↕</span>
+    <div><strong>MongoDB</strong>Saved matches</div>`;
   return diagram;
 }
 
@@ -731,10 +728,23 @@ function dryerControls() {
         <small>03 / Prototype test</small>
         <h3>What happens if someone comes back?</h3>
         <p>Watch the purple LEDs as a hand approaches. They switch off immediately. I used them to stand in for the proposed UV-C cleaning cycle.</p>
-        <p>After debugging my timer, I verified that motion paused the ten-minute countdown. Ten seconds after motion stopped, the countdown resumed where it left off.</p>
+        <p>I interrupted a ten-minute cycle at 2 minutes 45 seconds. Would the timer remember how much time was left?</p>
         <p>I tested the control sequence. Measuring drying time and any reduction in contamination would require a finished unit.</p>
       </div>
       <figure><video class="vertical" src="assets/hand-dryer-prototype.mp4" controls playsinline preload="metadata" aria-label="Prototype test showing the LEDs switching off as a hand approaches and back on after it leaves"></video></figure>
+    </section>
+    <section class="dryer-checks">
+      <h3>What I verified on the prototype</h3>
+      <table>
+        <caption>Motion sensor trials · Design report, Table 7, pp. 49–50</caption>
+        <thead><tr><th scope="col">Test</th><th scope="col">Expected</th><th scope="col">Observed</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Walk past</th><td>Ignore people passing the dryer.</td><td>Passersby triggered the sensor until I adjusted its sensitivity dial to a range of about one foot.</td></tr>
+          <tr><th scope="row">Return at 2:45</th><td>Pause the countdown and turn off the LEDs.</td><td>The LEDs went dark as soon as my hand approached. The timer paused.</td></tr>
+          <tr><th scope="row">Step away</th><td>After 10 seconds without motion, continue the 10-minute cycle.</td><td>The first run had timing errors. After I debugged the code, the LEDs came back on and the timer resumed where it left off.</td></tr>
+        </tbody>
+      </table>
+      <p>These trials used LEDs to represent the outputs. UV-C disinfection effectiveness remains untested.</p>
     </section>`;
   return story;
 }
@@ -743,9 +753,10 @@ function dryerTour() {
   const tour = document.createElement("section");
   tour.className = "dryer-story dryer-tour";
   tour.innerHTML = `
-    <small>04 / Interactive model</small>
+    <small>07 / Interactive model</small>
     <h3>Try the dryer in 3D</h3>
-    <p>Simulate hands to open the door, then remove them to start the LED countdown. Try returning halfway through.</p>`;
+    <p>Simulate hands to open the door and start the fan. Remove hands and the fan runs for two more seconds. It stops before the door closes. Only then do the LEDs turn on. When the timer ends, the dryer returns to idle.</p>
+    <p>Return during closing or the LED cycle to reopen the door. Motion turns off the LEDs and pauses the timer until the door closes again.</p>`;
   tour.append(dryerExplorer());
   return tour;
 }
@@ -759,6 +770,7 @@ function dryerResearch() {
         <small>Colorado School of Mines · Spring 2024</small>
         <h3>What did people think of public hand dryers?</h3>
         <p>In Cornerstone Design I, our team had $100 to prototype a redesign of an everyday product. I asked people how clean public restroom dryers seemed. Their answers led us to investigate where the air blowing onto freshly washed hands comes from.</p>
+        <p><a href="assets/Improving-Hand-Dryer-Cleanliness.pdf" download>Download the full paper ↓</a> (PDF, 3 MB)</p>
       </div>
       <figure class="dryer-survey">
         <small>My survey of 39 people</small>
@@ -792,7 +804,7 @@ function dryerStory() {
   story.innerHTML = `
     <section class="dryer-row">
       <div>
-        <small>05 / Our solution</small>
+        <small>04 / Our solution</small>
         <h3>Closing the chamber between uses</h3>
         <p>When a hand approaches, the door opens. When the person leaves, the fan stops and the door closes to limit incoming air during a proposed UV-C cycle.</p>
         <p>The dryer still draws in room air during use. I tested timing with purple LEDs. We didn’t test disinfection.</p>
@@ -804,7 +816,7 @@ function dryerStory() {
     </section>
     <section class="dryer-row reverse">
       <div>
-        <small>06 / Mechanical design</small>
+        <small>05 / Mechanical design</small>
         <h3>Building the functioning prototype</h3>
         <p>I built the housing in cardboard to see where the sensor, sliding door and drying chamber would fit.</p>
         <p>The small hood above the door holds the motion sensor. Our design also included a drain for water and removable panels for maintenance.</p>
@@ -813,7 +825,7 @@ function dryerStory() {
     </section>
     <section class="dryer-row">
       <div>
-        <small>07 / Inside the housing</small>
+        <small>06 / Inside the housing</small>
         <h3>How the door and fan fit together</h3>
         <p>At the top left, a stepper motor winds the white cord to lift the clear door. In the center, the orange 3D-printed holder supports a hair dryer’s fan and motor and directs air down into the chamber.</p>
         <p>The Arduino Uno sits on the right wall, above the white breadboard. It coordinates the parts you see here.</p>
@@ -830,24 +842,28 @@ function dryerExplorer() {
   panel.className = "dryer";
   panel.setAttribute("aria-label", "Interactive hand dryer model");
   panel.innerHTML = `
+    <div class="dryer-test">
+      <button class="pill dark">Play demo</button>
+      <button class="pill">Reset test</button>
+      <output aria-live="polite">Loading model…</output>
+    </div>
+    <ol class="dryer-flow" role="list" aria-label="Model control sequence" hidden>
+      <li>Opening</li><li>Drying</li><li>Waiting</li><li>Closing</li><li>LED timer</li><li>Idle</li>
+    </ol>
     <div class="dryer-stage">
       <canvas tabindex="0" aria-label="Hand dryer. Drag or use arrow keys to rotate. Use plus and minus to zoom."></canvas>
       <div class="dryer-zoom"><button aria-label="Zoom out">−</button><button aria-label="Zoom in">+</button><button aria-label="Restore view">↺</button></div>
       <span>Drag to rotate</span>
     </div>
-    <div class="dryer-test">
-      <button class="pill dark">Simulate hands</button>
-      <button class="pill">Reset test</button>
-      <output aria-live="polite">Loading model…</output>
-    </div>
     <div class="dryer-guide">
       <div class="dryer-steps" role="group" aria-label="Choose a view"></div>
       <div aria-live="polite"><strong></strong><div class="dryer-info"></div></div>
       <div class="dryer-pages"><button aria-label="Previous view">← Back</button><button>Next →</button></div>
-    </div>
-    <small>Demo timing · 2 seconds without motion, then 8 seconds of purple LEDs. The Blender model combines the prototype electronics with a proposed steel shell. Power modules, wiring routes, mounts and the door switch are illustrative.</small>`;
+    </div>`;
   let view = 0;
-  const [minus, plus, home, test, reset, prev, next] = panel.querySelectorAll("button");
+  const [test, reset, minus, plus, home, prev, next] = panel.querySelectorAll("button");
+  const flow = panel.querySelector(".dryer-flow");
+  const stepsInCycle = flow.children;
   const steps = panel.querySelector(".dryer-steps");
   const title = panel.querySelector("strong");
   prev.disabled = next.disabled = true;
@@ -1041,9 +1057,16 @@ function dryerExplorer() {
         groups.Rotor.rotation.y += dt*13;
         jets.children.forEach((dash,i) => dash.position.y = 156-((now*.15+i*31)%110));
       }
-      const message = motion ? (fan ? "Drying · light off" : "Opening · light off")
-        : delay ? "No motion · closing in "+Math.ceil(delay)+" s"
-        : lift ? "Closing · light off" : lit ? "Cleaning · "+Math.ceil(cleaning)+" s" : "Ready · door closed";
+      const step = motion ? (fan ? 1 : 0) : delay ? 2 : lift ? 3 : lit ? 4 : 5;
+      const message = [
+        "Opening · light off", "Drying · light off",
+        "No motion · closing in "+Math.ceil(delay)+" s",
+        "Closing · light off", "LEDs on · "+Math.ceil(cleaning)+" s left", "Ready · door closed"
+      ][step];
+      if (!stepsInCycle[step].hasAttribute("aria-current")) {
+        flow.querySelector("[aria-current]")?.removeAttribute("aria-current");
+        stepsInCycle[step].setAttribute("aria-current","step");
+      }
       if (status.value !== message) status.value = message;
       if (message !== panel.dataset.state || !reduced.matches) draw();
       panel.dataset.state = message;
@@ -1051,17 +1074,19 @@ function dryerExplorer() {
     }
     function run() {
       cancelAnimationFrame(frame);
-      test.textContent = motion ? "Remove hands" : "Simulate hands";
+      test.textContent = flow.hidden ? "Play demo" : motion ? "Remove hands" : "Simulate hands";
       last = performance.now();
       tick(last);
     }
     test.onclick = () => {
+      flow.hidden = false;
       motion = !motion;
       delay = motion ? 0 : 2;
       if (!cleaning) cleaning = 8;
       run();
     };
     reset.onclick = () => {
+      flow.hidden = true;
       motion = false;
       lift = delay = cleaning = 0;
       run();
@@ -1236,7 +1261,6 @@ function syncPage() {
   const t = Math.min(1,reader.scrollTop / (reader.clientHeight * .45));
   reader.style.setProperty("--progress",t);
   reader.querySelector(".satellite-scene")?.scrub();
-  reader.querySelector(".nora-deployment")?.scrub();
 }
 reduced.addEventListener("change", syncPage);
 reader.addEventListener("scroll",syncPage,{passive:true});
