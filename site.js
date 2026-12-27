@@ -77,7 +77,7 @@ const stories = [
   },
   {
     slug: "noras-games",
-    cover: "assets/vintage-noras-games.webp", linerColor: "#131313", linerArt: "deal",
+    cover: "assets/vintage-noras-games.webp?v=cards2", linerColor: "#131313", linerArt: "deal",
     title: "Nora’s Games", subtitle: "Real-Time Multiplayer Platform",
     description: "My partner and I live 2,000 miles apart. Nerts is one of our favorite card games, so I built Nora’s Games to give us a place to play together online.",
     summary: "I built this multiplayer Nerts game on my own with MongoDB, Express, React and Node.js (MERN) and deployed it on Render.",
@@ -1359,6 +1359,7 @@ function openBook(key, trigger) {
   const {item, card, cover} = library.get(key);
   if (card.isConnected) revealCover(card);
   returnFocus = trigger || (card.isConnected ? card : document.getElementById("projects"));
+  reader.classList.toggle("aerospace-reader", item.slug === "aerospace");
   reader.classList.toggle("dryer-reader", item.slug === "hand-dryer");
   reader.classList.toggle("nora-reader", item.slug === "noras-games");
   const origin = trigger === card ? card.getBoundingClientRect() : null;
